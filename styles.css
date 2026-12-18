@@ -94,3 +94,10 @@
 .weight-key-current{background:#f5f5f5}
 .weight-key-start{background:#e8a34b}
 .weight-key-goal{background:#69baff}
+
+/* Compact weight trend widget on Dashboard */
+.dashboard-weight-card{margin-top:12px}
+.dashboard-weight-svg{display:block;width:100%;height:auto;max-height:112px;overflow:visible}
+.dashboard-weight-dates{margin-top:2px}
+.dashboard-weight-legend{margin:8px 0 0;gap:8px 14px;font-size:10px}
+.dashboard-weight-empty{min-height:76px;display:grid;place-items:center;text-align:center;color:#858585;font-size:12px;padding:12px}
