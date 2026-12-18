@@ -118,3 +118,19 @@
 .history-more summary span{color:var(--text);font-weight:700}
 .history-list-more{margin-top:4px}
 @media(max-width:380px){.dashboard-actions{gap:5px}.dashboard-actions button{padding-left:4px;padding-right:4px;font-size:10px}.calendar-legend{gap:8px 12px;font-size:10px}}
+
+/* Weight insights: compact stats, 7/30-day selector and neon delete control */
+.weight-insights{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 13px}
+.weight-insights>div{min-width:0;padding:10px 8px;border:1px solid #292929;border-radius:12px;background:#090909}
+.weight-insights span{display:block;color:var(--muted);font-size:10px;line-height:1.35;margin-bottom:6px}
+.weight-insights strong{display:block;font-size:13px;white-space:nowrap;letter-spacing:-.25px}
+.weight-insights .weight-up{color:#e8a34b}
+.weight-insights .weight-down{color:#65efa0}
+.weight-range-switch{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 8px;color:var(--muted);font-size:11px}
+.weight-range-switch>div{display:flex;gap:5px}
+.weight-range-switch button{border:1px solid #303030;background:#111;color:#aaa;border-radius:20px;padding:6px 12px;font-size:10px}
+.weight-range-switch button.active{border-color:#f1f1f1;background:#f1f1f1;color:#050505;font-weight:700}
+.weight-history-item{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.weight-delete{flex:0 0 30px;width:30px;height:30px;border-radius:50%;border:1px solid #ff4545;background:#170707;color:#ff4545;font-size:23px;line-height:1;display:grid;place-items:center;box-shadow:0 0 9px #ff252544;text-shadow:0 0 7px #ff2525}
+.weight-delete:active{background:#ff4545;color:#fff}
+@media(max-width:380px){.weight-insights{gap:5px}.weight-insights>div{padding:8px 5px}.weight-insights strong{font-size:11px}.weight-insights span{font-size:9px}.weight-range-switch button{padding:6px 9px}}
