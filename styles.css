@@ -67,19 +67,30 @@
 @keyframes splashFade{to{opacity:0;visibility:hidden}}
 @media(prefers-reduced-motion:reduce){#splash .atlas-art,#splash .splash-word{animation:none!important;opacity:1!important}}
 
-/* ATLANT Workout 1.0 — focused mobile refinements */
-.app-shell{opacity:1;animation:none}
-.history-item{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.history-main{min-width:0;flex:1}
-.history-edit{flex:0 0 auto}
-.set-table{min-width:0}
-.set-head,.set-row{grid-template-columns:minmax(28px,.52fr) minmax(0,1.15fr) minmax(0,1fr) minmax(0,1fr) minmax(30px,.48fr);gap:5px}
-.set-head span{min-width:0;white-space:nowrap}
-.set-prev{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-size:10px}
-.set-row strong,.set-row input,.set-check{min-width:0}
-.set-row input[type=number]{padding:4px 1px;font-variant-numeric:tabular-nums}
-.set-check{display:grid;place-items:center;min-height:36px;border:1px solid var(--line);border-radius:8px;background:#151515}
-.set-check input{width:18px;height:18px;accent-color:#f5f5f5}
-.period-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
-.period-apply{padding:9px 13px;font-size:12px;min-height:38px}
-@media(max-width:390px){.app-shell{padding-left:12px;padding-right:12px}.modal{padding:15px}.set-head,.set-row{grid-template-columns:minmax(25px,.45fr) minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr) minmax(27px,.45fr);gap:3px}.set-head{font-size:8px}.set-prev{font-size:9px}.set-row input[type=number]{font-size:10px;height:34px}.set-row strong{font-size:11px}}
+
+/* ATLANT 1.0 — tap-to-enter Atlas sequence */
+.app-shell{opacity:0;animation:none!important;transition:opacity .85s ease}
+.app-shell.ready{opacity:1}
+#splash{position:fixed;inset:0;z-index:9999;overflow:hidden;background:#000;display:block}
+#splash .splash-universe{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;top:0;display:block;animation:none}
+#splash .splash-glow{position:absolute;width:72vw;height:72vw;max-width:460px;max-height:460px;left:50%;top:32%;transform:translate(-50%,-50%);opacity:.09;filter:blur(90px);background:#fff;border-radius:50%}
+#splash .atlas-art{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;object-fit:cover;object-position:center 42%;border:0;border-radius:0;filter:drop-shadow(0 0 16px #fff3);transform:scale(1.015);transform-origin:50% 34%;transition:transform 1.55s cubic-bezier(.16,.78,.18,1),filter 1.3s ease}
+#splash .splash-ring{display:none}
+.splash-intro-copy{position:absolute;z-index:2;left:0;right:0;bottom:max(8vh,calc(env(safe-area-inset-bottom) + 34px));padding:0 28px;text-align:left;max-width:560px;margin:0 auto;text-shadow:0 2px 18px #000}
+.splash-intro-copy .splash-caption{position:static;display:block;margin:0 0 17px;font-size:9px;letter-spacing:3px;color:#eee;font-weight:800;text-shadow:0 0 15px #fff8;animation:none}
+.splash-intro-copy h1{margin:0 0 12px;font-size:clamp(29px,8vw,42px);line-height:1.08;letter-spacing:-.7px;color:#fff;text-shadow:0 0 20px #fff8}
+.splash-intro-copy p{margin:0 0 30px;color:#bdbdbd;font-size:17px}
+.splash-start{display:block;width:min(230px,75vw);min-height:58px;margin:0 auto;border:1.5px solid #fff;border-radius:999px;background:#050505d9;color:#fff;font-size:19px;font-weight:800;box-shadow:0 0 22px #fff4,inset 0 0 16px #fff1;transition:background .2s,box-shadow .2s,transform .2s}
+.splash-start:active{transform:scale(.97);background:#222}
+#splash.starting .atlas-art{transform:scale(3.35);filter:brightness(1.35) drop-shadow(0 0 30px #fff9)}
+#splash.starting .splash-intro-copy{opacity:0;transform:translateY(14px);transition:opacity .35s ease,transform .5s ease}
+#splash.starting{animation:splashEnter 1.55s ease forwards;pointer-events:none}
+@keyframes splashEnter{0%{opacity:1}72%{opacity:1}100%{opacity:0;visibility:hidden}}
+@media(max-height:720px){.splash-intro-copy{bottom:max(5vh,calc(env(safe-area-inset-bottom) + 20px))}.splash-intro-copy p{margin-bottom:20px}}
+@media(prefers-reduced-motion:reduce){#splash .atlas-art{transition:none}#splash.starting{animation-duration:.25s}}
+.weight-legend{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;margin:10px 0 14px;color:var(--muted);font-size:10px}
+.weight-legend span{display:inline-flex;align-items:center;gap:6px}
+.weight-legend i{display:inline-block;width:17px;height:3px;border-radius:4px}
+.weight-key-current{background:#f5f5f5}
+.weight-key-start{background:#e8a34b}
+.weight-key-goal{background:#69baff}
