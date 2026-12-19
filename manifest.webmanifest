@@ -1,0 +1,16 @@
+{
+  "name": "ATLANT Workout",
+  "short_name": "ATLANT Workout",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "icons": [
+    {
+      "src": "./atlas.webp",
+      "sizes": "900x900",
+      "type": "image/webp"
+    }
+  ]
+}

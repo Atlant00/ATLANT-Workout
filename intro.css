@@ -1,0 +1,94 @@
+/* The existing startApp handler adds .starting and reveals the shell. */
+body:has(#splash) { overflow: hidden; }
+#splash {
+  display: grid;
+  grid-template-rows: minmax(0,1fr) auto auto;
+  grid-template-columns: minmax(0,1fr);
+  justify-items: center;
+  align-items: center;
+  padding: max(14px,env(safe-area-inset-top)) 0 max(24px,calc(env(safe-area-inset-bottom) + 18px));
+  gap: clamp(12px,4dvh,42px);
+  color: #fff;
+  text-align: center;
+  font-family: -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
+}
+.intro-stage {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  grid-template-rows: minmax(0,1fr);
+  place-items: center;
+  height: 100%;
+  width: 100%;
+  min-height: 0;
+  overflow: visible;
+}
+.intro-atlas {
+  display: block;
+  width: min(142vw,780px);
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+  transform-origin: 50% 24%;
+  transition: transform 1.5s cubic-bezier(.45,0,.2,1),filter 1.5s ease;
+}
+.intro-brand, #startApp { position: relative; transition: opacity .24s; }
+#intro-title {
+  margin: 0;
+  font-weight: 850;
+  font-size: min(14vw,7.3dvh,72px);
+  line-height: 1;
+  letter-spacing: .12em;
+  padding-left: .12em;
+  text-shadow: 0 0 18px #ffffff42;
+}
+#intro-title span {
+  display: block;
+  font-size: .38em;
+  letter-spacing: .42em;
+  padding-left: .42em;
+  margin-top: .42em;
+  font-weight: 550;
+}
+.intro-brand p {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 2dvh 0 0;
+  color: #bcbcc1;
+  font-size: clamp(8px,2.4vw,11px);
+  letter-spacing: .19em;
+}
+.intro-brand p::before,.intro-brand p::after {
+  content: "";
+  background: #ffffff55;
+  height: 1px;
+  width: min(9vw,42px);
+}
+#startApp {
+  width: min(76vw,325px);
+  min-height: clamp(48px,7dvh,62px);
+  color: white;
+  font-size: 18px;
+  font-weight: 650;
+  background: linear-gradient(#161616,#060606);
+  border: 1px solid #fff;
+  border-radius: 100px;
+  box-shadow: 0 0 18px #ffffff35,inset 0 0 12px #ffffff18;
+}
+#startApp:active { background: #262626; }
+#startApp:focus-visible { outline: 2px solid white; outline-offset: 5px; }
+.starting .intro-atlas { transform: scale(4); filter: brightness(1.35); }
+.starting .intro-brand, .starting #startApp { opacity: 0; }
+@media (max-height: 520px) and (orientation: landscape) {
+  #splash { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 12px; }
+  .intro-stage { grid-row: span 2; min-width: 0; }
+  .intro-atlas { width: 48vw; }
+  .intro-brand { align-self: end; }
+  .intro-brand p::before,.intro-brand p::after { display: none; }
+  #startApp { width: 35vw; align-self: start; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .starting .intro-atlas { transform: none; filter: none; }
+  #splash.starting { animation: splashEnter .2s linear .8s forwards; }
+  .app-shell.ready { transition: none; }
+}
