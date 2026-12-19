@@ -134,3 +134,14 @@
 .weight-delete{flex:0 0 30px;width:30px;height:30px;border-radius:50%;border:1px solid #ff4545;background:#170707;color:#ff4545;font-size:23px;line-height:1;display:grid;place-items:center;box-shadow:0 0 9px #ff252544;text-shadow:0 0 7px #ff2525}
 .weight-delete:active{background:#ff4545;color:#fff}
 @media(max-width:380px){.weight-insights{gap:5px}.weight-insights>div{padding:8px 5px}.weight-insights strong{font-size:11px}.weight-insights span{font-size:9px}.weight-range-switch button{padding:6px 9px}}
+
+/* Compact date controls and dashboard workout */
+.field, .field input, .field select, .grid > *, .actions > * {min-width:0;max-width:100%;box-sizing:border-box}
+input[type=date]{display:block;box-sizing:border-box;width:100%;max-width:100%;min-width:0;min-inline-size:0;-webkit-appearance:none;appearance:none;text-align:left;font-size:14px;padding-inline:8px}
+input[type=date]::-webkit-date-and-time-value{text-align:left;min-width:0}
+.today-workout{display:flex;flex-direction:column;gap:8px;min-width:0;overflow:hidden;position:relative}
+.today-workout-name{font-size:clamp(12px,3.8vw,18px);line-height:1.15;overflow-wrap:anywhere;word-break:normal;min-width:0;position:relative}
+.today-workout-open{color:#7dffa1;border:1px solid #388a50;background:rgba(38,120,62,.13);border-radius:12px;padding:8px 4px;font-size:clamp(10px,2.8vw,13px);white-space:normal;overflow-wrap:anywhere;margin-top:auto;max-width:100%}
+.today-workout-done{background:radial-gradient(ellipse at center,rgba(49,155,79,.24),transparent 75%),var(--card,#111);border-color:#315c3e}
+#cloudGate{position:fixed;inset:0;z-index:99999;background:#080808;color:#fff;display:grid;place-items:center;padding:20px;overflow:auto}
+.cloud-login{width:min(100%,360px);padding:24px;border:1px solid #333;border-radius:22px;background:#111;box-sizing:border-box}.cloud-login h1{font-size:22px;letter-spacing:1px}.cloud-login form{display:grid;gap:12px}.cloud-login label{display:grid;gap:6px;font-size:13px}.cloud-login input,.cloud-login button{width:100%;box-sizing:border-box;padding:12px;border:1px solid #444;border-radius:10px;background:#171717;color:#fff;font:inherit}.cloud-login button.primary{color:#9affae;border-color:#498b57}.cloud-login p{overflow-wrap:anywhere}
