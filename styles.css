@@ -174,3 +174,9 @@ html.light .atl-dialog .primary {background:#111;color:#fff}
 html.light .atl-dialog input {background:#f6f6f7;color:#111}
 .atl-alert {margin:4px 0 14px;padding:11px 14px;border:1px solid var(--line);color:var(--text);font:500 13px/1.45 system-ui;border-radius:15px;display:block;width:100%;background:var(--panel);text-align:left}
 .atl-alert[hidden] {display:none}
+.tabbar button span{display:grid;place-items:center;width:21px;height:21px;line-height:21px;pointer-events:none}
+.tabbar button span svg{display:block;width:21px;height:21px}
+.tabbar button.active span{transform:translateY(-1px) scale(1.1)}
+.tabbar button.active svg{filter:drop-shadow(0 0 6px #fff9)}
+.light .tabbar button.active svg{filter:none}
+.tabbar .tab-indicator{height:47px}
