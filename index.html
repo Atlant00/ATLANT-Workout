@@ -30,8 +30,28 @@
 <button data-tab="training"><span><svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><g transform="rotate(-35 12 12)"><rect x="3.5" y="5" width="4" height="14" rx="1.8"/><rect x="16.5" y="5" width="4" height="14" rx="1.8"/><path d="M7.5 12h9M1 9v6M23 9v6"/></g></svg></span><small>Тренировки</small></button>
 <button data-tab="records"><span><svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3H17Q18 3 18 4V8C18 17 6 17 6 8V4Q6 3 7 3ZM6 5H3Q2 5 2 6Q2 11 6.8 11M18 5H21Q22 5 22 6Q22 11 17.2 11M12 15V18M7 21Q7 18 10 18H14Q17 18 17 21Z"/></svg></span><small>Рекорды</small></button>
 <button data-tab="tournaments"><span><svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 11 3 3Q2.7 2 4 2H8L12 9M12 9L16 2H20Q21.3 2 21 3L16.5 11"/><circle cx="12" cy="15.5" r="6.5"/><path d="M10.5 14.5 12.5 13V18"/></svg></span><small>Турниры</small></button>
-<button data-tab="calendar"><span><svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="19" height="17" rx="4"/><path d="M7.5 2V7M16.5 2V7M3 10H21M8 14L9.5 13V18M12.5 13H16.5L14 18"/></svg></span><small>Календарь</small></button>
+<button data-tab="calendar"><span><svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="19" height="17" rx="4"/><path d="M7.5 2V7M16.5 2V7M3 10H21"/><text id="tab-calendar-day" x="12" y="19" text-anchor="middle" fill="currentColor" stroke="none" font-family="system-ui,sans-serif" font-size="9.5" font-weight="750"> </text></svg></span><small>Календарь</small></button>
 <button data-tab="statistics"><span><svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19V13a2 2 0 0 1 4 0v6a2 2 0 0 1-4 0ZM10 19V5a2 2 0 0 1 4 0v14a2 2 0 0 1-4 0ZM17 19V9a2 2 0 0 1 4 0v10a2 2 0 0 1-4 0Z"/></svg></span><small>Статистика</small></button>
 <button data-tab="profile"><span>◉</span><small>Профиль</small></button>
-</nav></div><div id="modalRoot"></div><div id="toast" class="toast"></div><script src="app.js?atl=core1"></script>
+</nav>
+<script>
+(() => {
+  const day = document.getElementById('tab-calendar-day');
+  let timer;
+  function refreshDay() {
+    clearTimeout(timer);
+    const now = new Date();
+    day.textContent = String(now.getDate());
+    const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+    timer = setTimeout(refreshDay, midnight - now);
+  }
+  refreshDay();
+  window.addEventListener('pageshow', refreshDay);
+  window.addEventListener('focus', refreshDay);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) refreshDay();
+  });
+})();
+</script>
+</div><div id="modalRoot"></div><div id="toast" class="toast"></div><script src="app.js?atl=core1"></script>
 </body></html>
