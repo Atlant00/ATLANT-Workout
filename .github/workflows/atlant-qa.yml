@@ -12,8 +12,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { system: ubuntu-latest, browser: chromium }
-          - { system: ubuntu-latest, browser: webkit }
+          - { system: ubuntu-24.04, browser: chromium }
+          - { system: ubuntu-24.04, browser: webkit }
           - { system: macos-latest, browser: safari }
     name: QA-${{ matrix.browser }}
     runs-on: ${{ matrix.system }}
