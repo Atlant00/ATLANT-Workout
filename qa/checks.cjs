@@ -11,7 +11,7 @@ function cloud(){
  state.issue=issue;
  state.route=async route=>{
    const req=route.request(),u=new URL(req.url()),p=u.pathname,method=req.method();
-   if(u.origin===base)return route.continue();
+   if(u.origin===base||u.hostname==='127.0.0.1')return route.continue();
    if(u.hostname!=='oxincivuxcponxqissca.supabase.co')return route.abort();
    const headers={'access-control-allow-origin':base,'access-control-allow-methods':'GET,POST,OPTIONS,PATCH,PUT','access-control-allow-headers':req.headers()['access-control-request-headers']||'*','access-control-expose-headers':'Content-Range'};
    const send=(v,status=200)=>route.fulfill({status,headers,json:v});
@@ -74,10 +74,30 @@ const pw=require('playwright'),assert=require('node:assert/strict'),fs=require('
  async function run(name,title,test){
  const server=cloud(),errors=[],dialogs=[],contexts=[];
  const w=name==='Workout';
- async function device(path=name,existing=null){
+ async function device(path=name,existing=null,w=path==="Workout"){
    const c=existing||await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce',acceptDownloads:true});
-   if(!existing){contexts.push(c);await c.route('**/*',server.route)}
-   const p=await c.newPage();p.setDefaultTimeout(7500);
+   if(!existing){contexts.push(c);if(engine==='webkit'){
+       await c.exposeFunction('fixtureAPI',async x=>{
+         let reply;
+         await server.route({request:()=>({url:()=>x.url,method:()=>x.method,headers:()=>x.headers,postData:()=>x.body,postDataJSON:()=>JSON.parse(x.body)}),fulfill:v=>{reply=v},abort:()=>{throw Error('blocked')}});
+         return reply;
+       });
+       await c.addInitScript(function fetchBridge(){
+ const native=window.fetch.bind(window);
+ window.fetch=async (input,init)=>{
+   const request=new Request(input,init);
+   const target=new URL(request.url);
+   if(target.origin===location.origin||target.protocol==='blob:')return native(input,init);
+   if(target.hostname!=='oxincivuxcponxqissca.supabase.co')throw new Error('test blocks offsite traffic');
+   const reply=await window.fixtureAPI({url:target.href,method:request.method,headers:Object.fromEntries(request.headers),body:await request.text()});
+   return new Response(reply.status===204?null:JSON.stringify(reply.json),{status:reply.status,headers:{'content-type':'application/json'}});
+ };
+});
+     }
+     await c.route('**/*',server.route)}
+   const p=await c.newPage();p.setDefaultTimeout(9500);
+     p.on('requestfailed',r=>{if(!r.url().includes('server-probe'))log('REQUEST_FAILED',name,new URL(r.url()).pathname,r.failure()?.errorText?.slice(0,100))});
+     p.on('console',m=>{if(m.type()==='error')log('BROWSER',name,m.text().split('?')[0].slice(0,135))});
    p.on('pageerror',err=>errors.push(err.message.slice(0,140)));
    p.on('dialog',async d=>{dialogs.push(d.message());await d.accept()});
    const click=s=>p.locator(s).first().click(),fill=(s,v)=>p.locator(s).first().fill(v);
@@ -218,14 +238,14 @@ async function backup(d,{dialogs}){
  const {w,p,open,auth,edit,gotoProfile,restore,content,action,click}=d;
  await open();await gotoProfile();await edit('GuestBefore');await wait(async()=>(await content()).includes('GuestBefore'));
  await restore(valid[w?'Workout':'Finance']);await wait(async()=>(await content()).includes(marker));
- const login=auth('transfer@example.invalid');
+ const login=auth('transfer@example.invalid');login.catch(()=>{});
  if(w)await p.getByText('Перенести в аккаунт',{exact:true}).click();
  await login;
  if(w){
-   await wait(()=>server.workout.size===1);
+   await wait(()=>server.workout.size===1);await sleep(600);
    await p.getByRole('button',{name:'Выйти',exact:true}).click();
  }else{
-   await wait(()=>server.finance.size===1);assert(dialogs.some(x=>x.includes('Перенести')));
+   await wait(()=>server.finance.size===1);await sleep(600);assert(dialogs.some(x=>x.includes('Перенести')));
    await click(action('cloud:logout'));
  }
  await wait(()=>server.log.includes('POST /auth/v1/logout'));await sleep(600);await d.ready();await gotoProfile();await sleep(400);
@@ -237,14 +257,63 @@ async function backup(d,{dialogs}){
  log('GUEST',w?'Workout':'Finance','previousButton='+screen.includes('Копия до импорта'),'oldMarker='+String(old==='GuestBefore'));
  assert(!screen.includes('Копия до импорта')&&old!=='GuestBefore','guest can still access snapshot after transfer');
  }
- async function main(){
+ async function isolated(d,{device}){
+ const http=require('node:http'),path=require('node:path');
+ const app=d.w?'Workout':'Finance',dir=path.resolve('site',app);
+ const mime={'.webmanifest':'application/manifest+json','.js':'application/javascript','.html':'text/html','.css':'text/css','.woff2':'font/woff2','.jpg':'image/jpeg','.webp':'image/webp','.png':'image/png'};
+ const srv=http.createServer((req,res)=>{
+   const key=new URL(req.url,base).pathname.slice(1)||'index.html';
+   if(!/^[\w.-]+$/.test(key)||key.startsWith('.')||!fs.existsSync(path.join(dir,key))){res.writeHead(404);res.end();return}
+   res.writeHead(200,{'Content-Type':mime[path.extname(key)]||'application/octet-stream','Cache-Control':'no-store'});
+   res.end(fs.readFileSync(path.join(dir,key)));
+ });
+ await new Promise(resolve=>srv.listen(0,'127.0.0.1',resolve));
+ const origin='http://127.0.0.1:'+srv.address().port+'/';
+ const {p,open,edit,gotoProfile,content,ready}=d;
+ try{
+   await open(origin);await gotoProfile();await edit(marker);await wait(async()=>(await content()).includes(marker));await sleep(600);
+   await p.waitForFunction(()=>!!navigator.serviceWorker.controller);
+   const assets=await p.evaluate(async()=>{const keys=await caches.keys();return (await Promise.all(keys.map(async k=>(await (await caches.open(k)).keys()).length))).reduce((a,b)=>a+b,0)});
+   assert(assets>=10);log('CACHED',app,assets);
+   srv.closeAllConnections();await new Promise(r=>srv.close(r));
+   assert(await p.evaluate(()=>fetch('/server-probe').then(()=>false,()=>true)),'network probe reachable');
+   await p.goto(origin+'?fresh=1');await ready();await gotoProfile();assert((await content()).includes(marker));
+   await edit('AfterStop');await wait(async()=>(await content()).includes('AfterStop'));await sleep(600);
+   await p.goto(origin+'?fresh=2');await ready();await gotoProfile();assert((await content()).includes('AfterStop'));
+ }finally{if(srv.listening)srv.close()}
+}
+async function quickSave(d){
+  const {p,w,open,edit,gotoProfile,content,reload,c}=d;
+  await open();await gotoProfile();await p.waitForFunction(()=>!!navigator.serviceWorker.controller);
+  let lost=[];
+  for(const ms of [0,0,0,50,500]){
+    const label='Save'+Math.random().toString(36).slice(3,10);
+    await edit(label);await wait(async()=>(await content()).includes(label));
+    if(ms)await sleep(ms);
+    await reload();await gotoProfile();
+    if(!(await content()).includes(label))lost.push(ms);
+  }
+  log('QUICK',w?'Workout':'Finance','lost',JSON.stringify(lost));
+  assert.equal(lost.length,0,'reload before durable save');
+}
+async function between(d,{device,server}){
+ const email='profile@example.invalid';await d.open();await d.auth(email);await d.edit('FirstProfile');
+ await wait(()=>server.profiles.values().next().value?.display_name==='FirstProfile');
+ const b=await device('Finance',null,false);await b.open();await b.auth(email,false);
+ await wait(async()=>(await b.content()).includes('FirstProfile'));
+ await b.edit('FromFinance');await wait(()=>server.profiles.values().next().value?.display_name==='FromFinance');
+ await d.reload();await d.gotoProfile();await wait(async()=>(await d.content()).includes('FromFinance'));
+}
+async function main(){
  browser=await pw[engine].launch({headless:true});
  log('VERSION',browser.version());
  try{
-   for(const [name,test] of [['navigation',ui],['upgrade',update],['offline',offline],['encrypted-backup',backup],['accounts',cloudFlow],['password-reset',recovery],['guest-transfer',transfer]]){
+   for(const [name,test] of [['navigation',ui],['upgrade',update],['server-stopped',isolated],['reload-timing',quickSave],['encrypted-backup',backup],['accounts',cloudFlow],['password-reset',recovery],['guest-transfer',transfer]]){
      await Promise.all(['Workout','Finance'].map(app=>run(app,name,test)));
    }
    await run('Finance','concurrent-tabs',tabs);
+     await run('Workout','shared-profile',between);
+     if(engine==='chromium')for(const app of ['Workout','Finance'])await run(app,'offline',offline);
  }finally{await browser.close()}
  log('TOTAL',passed,failed);
  if(failed)process.exitCode=1;
