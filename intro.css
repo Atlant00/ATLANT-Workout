@@ -11,7 +11,7 @@ body:has(#splash){overflow:hidden}
 }
 #splash .intro-atlas{
  display:block;width:min(144vw,70vh,780px);width:min(144vw,70dvh,780px);
- height:auto;aspect-ratio:1;max-width:none;transform-origin:50% 22%;opacity:0;
+ height:auto;aspect-ratio:1;max-width:none;transform-origin:53.5% 20.2%;opacity:0;
 }
 #splash .intro-brand{position:absolute;top:76%;left:0;right:0;opacity:0}
 #intro-title{
@@ -39,12 +39,15 @@ body:has(#splash){overflow:hidden}
 }
 @keyframes atlLetters{0%,15%{opacity:0}60%,72%{opacity:1}100%{opacity:0}}
 @keyframes atlZoom{
- 0%{transform:translateY(0) scale(1);animation-timing-function:cubic-bezier(.58,0,.84,.57)}
- 66.6667%{transform:translateY(calc(28% + var(--atl-offset,12vh))) scale(5);animation-timing-function:cubic-bezier(.17,.55,.44,1)}
- 100%{transform:translateY(calc(28% + var(--atl-offset,12vh))) scale(6.7)}
+ 0%{transform:translate(0,0) scale(1);animation-timing-function:cubic-bezier(.58,0,.84,.57)}
+ 66.6667%{transform:translate(-3.5%,calc(29.8% + var(--atl-offset,12vh))) scale(3.2);animation-timing-function:cubic-bezier(.17,.55,.44,1)}
+ 100%{transform:translate(-3.5%,calc(29.8% + var(--atl-offset,12vh))) scale(4.65)}
 }
 @keyframes atlFade{0%,80%{opacity:1}100%{opacity:0}}
 @media(prefers-reduced-motion:reduce){
  #splash.playing .intro-atlas{animation:atlLight 1s ease both}
 }
 @supports(height:1dvh){#splash{--atl-offset:12dvh}}
+
+#splash .atl-camera{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#splash .intro-stage:has(.atl-camera) .intro-atlas{visibility:hidden}
