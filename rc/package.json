@@ -1,0 +1,16 @@
+{
+  "name": "atlant-rc-build",
+  "version": "1.0.0-rc.1",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node build.cjs"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "2.120.1",
+    "@fontsource-variable/inter": "5.2.5",
+    "esbuild": "0.25.12"
+  }
+}

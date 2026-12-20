@@ -1,0 +1,43 @@
+{
+  "Workout": [
+    "index.html",
+    "app.js",
+    "intro.css",
+    "intro.js",
+    "shared.js",
+    "shared.css",
+    "supabase.js",
+    "backup-worker.js",
+    "atlas.webp",
+    "atlantic.jpg",
+    "manifest.webmanifest",
+    "sw.js",
+    "README.txt",
+    "THIRD-PARTY-NOTICES.txt",
+    "SHA256SUMS.txt",
+    "styles.css",
+    "calendar.js",
+    "inter-latin.woff2",
+    "inter-cyrillic.woff2",
+    "inter-cyrillic-ext.woff2",
+    "inter-latin-ext.woff2"
+  ],
+  "Finance": [
+    "index.html",
+    "app.js",
+    "intro.css",
+    "intro.js",
+    "shared.js",
+    "shared.css",
+    "supabase.js",
+    "backup-worker.js",
+    "atlas.webp",
+    "atlantic.jpg",
+    "manifest.webmanifest",
+    "sw.js",
+    "README.txt",
+    "THIRD-PARTY-NOTICES.txt",
+    "SHA256SUMS.txt",
+    "icon.png"
+  ]
+}
