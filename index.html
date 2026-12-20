@@ -9,7 +9,8 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="900x900" href="./atlas.webp">
 <link rel="icon" type="image/webp" href="./atlas.webp">
-<link rel="stylesheet" href="./intro.css?v=8">
+<link rel="preload" as="image" href="./atlantic.jpg?v=9" media="(prefers-reduced-motion: no-preference)">
+<link rel="stylesheet" href="./intro.css?v=9">
 </head><body>
 <div id="splash" role="dialog" aria-modal="true" aria-labelledby="intro-title">
   <div class="intro-stage">
@@ -61,6 +62,7 @@
     const gl = canvas.getContext('webgl', {alpha:false, antialias:false, depth:false, stencil:false});
     if (!gl) return;
     const release = () => {
+      splash.classList.remove('cinema');
       canvas.remove();
       gl.getExtension('WEBGL_lose_context')?.loseContext();
     };
@@ -77,34 +79,35 @@
         varying vec2 uv;
         void main(){ uv=vec2(.5)+pos*vec2(.5,-.5); gl_Position=vec4(pos,0.,1.); }`);
       attach(gl.FRAGMENT_SHADER, `precision highp float;
-  uniform sampler2D photo, globe;
-  uniform vec2 viewport, focus;
-  uniform float span, shutter, blend;
-  varying vec2 uv;
-  vec3 sampleScene(vec2 d, float amount){
-    vec3 c = vec3(0.);
-    if(amount < 1.) c=texture2D(photo,vec2(.535,.202)+d).rgb;
-    if(amount > 0.) c=mix(c,texture2D(globe,vec2(.493,.377)+d/.48).rgb,amount);
-    return c;
-  }
-  void main(){
-    vec2 ray = (uv - focus) * viewport;
-    vec2 d = ray / span;
-    float radius = length(ray) / min(viewport.x,viewport.y);
-    float blur = shutter * smoothstep(.055,.54,radius);
-    float amount=blend*(1.-smoothstep(.126,.194,length(d+vec2(.035,-.028))));
-    vec3 c=sampleScene(d,amount);
-    if(blur>.001){
-      vec3 acc=vec3(0.);
-      float jitter=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.005837))));
-      for(int i=0;i<12;i++){
-        float a=(float(i)+jitter)/12.-.5;
-        acc+=sampleScene(d*(1.+a*blur),amount);
-      }
-      c=mix(c,acc/12.,smoothstep(.0,.032,blur)*.96);
+varying vec2 uv;
+uniform sampler2D photo, ocean;
+uniform vec2 viewport, focus;
+uniform float span, shutter, mapped, light;
+vec3 scene(vec2 d, float amount){
+  vec3 c=vec3(0.);
+  if(amount<1.) c=texture2D(photo,vec2(.5,.177)+d).rgb;
+  if(amount>0.) c=mix(c,texture2D(ocean,vec2(.5,.42)+d/.375).rgb,amount);
+  return c;
+}
+void main(){
+  vec2 ray=(uv-focus)*viewport;
+  vec2 d=ray/span;
+  float r=length(d-vec2(0.,.03));
+  float amount=mapped*(1.-smoothstep(.132,.17,r))* (1.-smoothstep(.085,.119,d.y));
+  float radius=length(ray)/min(viewport.x,viewport.y);
+  float blur=shutter*smoothstep(.065,.55,radius);
+  vec3 c=scene(d,amount);
+  if(blur>.001){
+    vec3 acc=vec3(0.);
+    float jitter=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.005837))));
+    for(int i=0;i<7;i++){
+      float a=(float(i)+jitter)/7.-.5;
+      acc+=scene(d*(1.+a*blur),amount);
     }
-    gl_FragColor=vec4(c,1.);
-  }`);
+    c=mix(c,acc/7.,smoothstep(.0,.032,blur)*.92);
+  }
+  gl_FragColor=vec4(max(vec3(0.),c*(1.+light*.68)-light*.115),1.);
+}`);
       gl.linkProgram(program);
       if (!gl.getProgramParameter(program,gl.LINK_STATUS)) return release();
       gl.useProgram(program);
@@ -114,7 +117,7 @@
       gl.enableVertexAttribArray(pos);
       gl.vertexAttribPointer(pos,2,gl.FLOAT,false,0,0);
       const u = {};
-      for(const key of ['photo','globe','viewport','focus','span','shutter','blend'])
+      for(const key of ['photo','ocean','viewport','focus','span','shutter','mapped','light'])
         u[key]=gl.getUniformLocation(program,key);
       function upload(unit, name, img) {
         gl.activeTexture(gl.TEXTURE0+unit);
@@ -125,41 +128,53 @@
         gl.uniform1i(u[name],unit);
       }
       upload(0,'photo',art);
-      let detailed=false, fadeStart=0;
-      gl.uniform1i(u.globe,0);
-      const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
-      let w,h,size;
-      function frame(){
-        try {
-        if(!splash.isConnected || gl.isContextLost()) return release();
-        const elapsed=animation.currentTime || 0;
-        const t=Math.max(0,Math.min(1,(elapsed-1000)/1500));
-        if(!detailed && earth.naturalWidth && earth.complete && t<.69){
-          upload(1,'globe',earth);
-          detailed=true;
-          fadeStart=Math.max(.16,t);
-        }
-        if(elapsed<1000){ requestAnimationFrame(frame); return; }
+      // Lock the artwork before the first visible frame. Never swap during the move.
+      const detailed = earth.complete && earth.naturalWidth > 0;
+      if(detailed) upload(1,'ocean',earth);
+      else gl.uniform1i(u.ocean,0);
+      gl.uniform1f(u.mapped,detailed?1:0);
+      if(gl.getError()!==gl.NO_ERROR) return release();
+      const clamp=x=>Math.max(0,Math.min(1,x));
+      const smooth=x=>x*x*(3-2*x);
+      let w=0,h=0,size=0,clock;
+      const draw = ms => {
         if(w!==splash.clientWidth || h!==splash.clientHeight){
-          w=splash.clientWidth; h=splash.clientHeight; size=art.offsetWidth;
-          const ratio=Math.min(devicePixelRatio||1,Math.sqrt(2350000/(w*h)));
-          canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);
+          w=splash.clientWidth; h=splash.clientHeight;
+          size=art.offsetWidth;
+          const ratio=Math.min(window.devicePixelRatio || 1,3840/Math.max(w,h),
+            Math.sqrt(3840*2160/(w*h)));
+          canvas.width=Math.max(1,Math.round(w*ratio));
+          canvas.height=Math.max(1,Math.round(h*ratio));
           gl.viewport(0,0,canvas.width,canvas.height);
           gl.uniform2f(u.viewport,w,h);
         }
-        const move=smooth(t*1.52), zoom=Math.pow(4.65,smooth(t));
-        gl.uniform2f(u.focus,.5+.035*size/w*(1-move),.5-(.12+.298*size/h)*(1-move));
+        const t=clamp((ms-1000)/1500);
+        const move=smooth(clamp(t*1.5));
+        const zoom=Math.exp(.075*ms/2500+1.46*smooth(t));
+        gl.uniform2f(u.focus,.5,.5-(.12+.323*size/h)*(1-move));
         gl.uniform1f(u.span,size*zoom);
-        gl.uniform1f(u.shutter,.18*Math.pow(Math.sin(Math.PI*t),2));
-        gl.uniform1f(u.blend,detailed?smooth((t-fadeStart)/.39):0);
+        gl.uniform1f(u.shutter,.135*Math.sin(Math.PI*t)**2);
+        gl.uniform1f(u.light,1-smooth(clamp(ms/1000)));
         gl.drawArrays(gl.TRIANGLES,0,3);
-        if(!canvas.isConnected) splash.querySelector('.intro-stage').append(canvas);
-        if(t<1) requestAnimationFrame(frame); else release();
-        } catch {release()}
+      };
+      draw(0);
+      if(gl.getError()!==gl.NO_ERROR || gl.isContextLost()) return release();
+      splash.append(canvas);
+      splash.classList.add('cinema');
+      function frame(){
+        try{
+          if(!splash.isConnected || gl.isContextLost()) return release();
+          const ms=clock.currentTime || 0;
+          draw(ms);
+          if(ms<2500) requestAnimationFrame(frame);
+          else release();
+        }catch{release()}
       }
-      const animation=splash.getAnimations().find(a=>a.animationName==='atlFade');
-      if(!animation) return release();
-      requestAnimationFrame(frame);
+      return () => {
+        clock=splash.getAnimations().find(a=>a.animationName==='atlFade');
+        if(!clock) return release();
+        requestAnimationFrame(frame);
+      };
     } catch {release()}
   }
   const splash = document.getElementById('splash');
@@ -167,31 +182,35 @@
   const art = splash.querySelector('.intro-atlas');
   const earth = new Image();
   earth.decoding = 'async';
-  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) earth.src='./atlantic.jpg';
-  let started = false, fallback;
-  function finish() {
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!reduce) earth.src='./atlantic.jpg?v=9';
+  let started=false, fallback;
+  function finish(){
     clearTimeout(fallback);
-    shell.inert = false;
+    shell.inert=false;
     splash.remove();
   }
-  function play() {
-    if (started || !splash.isConnected) return;
-    started = true;
+  function play(){
+    if(started || !splash.isConnected) return;
+    started=true;
     clearTimeout(fallback);
+    fallback=setTimeout(finish,2900);
     shell.classList.add('ready');
-    splash.addEventListener('animationend', e => {
-      if (e.target === splash && e.animationName === 'atlFade') finish();
+    splash.addEventListener('animationend',e=>{
+      if(e.target===splash && e.animationName==='atlFade') finish();
     });
+    let animate;
+    try{if(art.naturalWidth && !reduce) animate=startCamera(splash,art,earth)}catch{}
     splash.classList.add('playing');
-    fallback = setTimeout(finish, 2700);
-    if(art.naturalWidth) requestAnimationFrame(()=>{if(splash.isConnected) startCamera(splash,art,earth)});
+    animate?.();
   }
-  fallback = setTimeout(play, 1200);
-  if (art.complete) play();
-  else {
-    art.addEventListener('load', play, {once:true});
-    art.addEventListener('error', play, {once:true});
-  }
+  const ready = img => img.decode ? img.decode().catch(()=>{}) :
+    img.complete ? Promise.resolve() : new Promise(resolve=>{
+      img.addEventListener('load',resolve,{once:true});
+      img.addEventListener('error',resolve,{once:true});
+    });
+  fallback=setTimeout(play,1250);
+  Promise.all(reduce?[ready(art)]:[ready(art),ready(earth)]).then(play);
 })();
 </script>
 <script src="app.js?v=7"></script>
