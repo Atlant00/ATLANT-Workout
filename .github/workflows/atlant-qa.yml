@@ -1,0 +1,70 @@
+name: ATLANT stage 2
+on:
+  push:
+    branches: ['build/atlant-rc-1']
+    paths: ['qa/**', '.github/workflows/atlant-qa.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { system: ubuntu-latest, browser: chromium }
+          - { system: ubuntu-latest, browser: webkit }
+          - { system: macos-latest, browser: safari }
+    name: QA-${{ matrix.browser }}
+    runs-on: ${{ matrix.system }}
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Fetch and verify the exact stage 1 ZIPs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          mkdir -p qa/site
+          cd qa/site
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17393548739/zip" > Workout.zip
+          echo 'e8a7f5e8a72e20aae368c25d76d4bee480550d5a770354b5c56dc4cd14ce1f2d  Workout.zip' | shasum -a 256 -c -
+          unzip -tq Workout.zip
+          unzip -q Workout.zip -d Workout
+          (cd Workout && shasum -a 256 -c SHA256SUMS.txt)
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17393309683/zip" > Finance.zip
+          echo '72a3b9a6686efe57129c2a3eca46708ae3b4edfc95e0f58855dabf7289f99036  Finance.zip' | shasum -a 256 -c -
+          unzip -tq Finance.zip
+          unzip -q Finance.zip -d Finance
+          (cd Finance && shasum -a 256 -c SHA256SUMS.txt)
+          echo "ok" > ready.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - if: matrix.browser != 'safari'
+        uses: actions/checkout@v4
+        with:
+          repository: Atlant00/ATLANT-Finance
+          ref: 1962883c2a3b1f6106ff9ff50eeaaa29d9e1abb3
+          path: qa/previous-finance
+          persist-credentials: false
+      - name: Test release on ${{ matrix.browser }}
+        working-directory: qa
+        env:
+          ENGINE: ${{ matrix.browser }}
+        run: |
+          set -eu
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory site > "$RUNNER_TEMP/qa-http.log" 2>&1 &
+          trap 'kill $! 2>/dev/null || true' EXIT
+          if [ "$ENGINE" = safari ]; then
+            sudo /usr/bin/safaridriver --enable
+            python3 -m venv "$RUNNER_TEMP/browser"
+            "$RUNNER_TEMP/browser/bin/pip" install -q selenium==4.32.0
+            "$RUNNER_TEMP/browser/bin/python" safari.py
+          else
+            npm install --ignore-scripts --no-audit --no-fund --no-save playwright@1.58.2
+            ./node_modules/.bin/playwright install --with-deps "$ENGINE" > "$RUNNER_TEMP/install.log"
+            node checks.cjs
+          fi
