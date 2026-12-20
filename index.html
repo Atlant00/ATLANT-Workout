@@ -9,7 +9,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="900x900" href="./atlas.webp">
 <link rel="icon" type="image/webp" href="./atlas.webp">
-<link rel="stylesheet" href="./intro.css">
+<link rel="stylesheet" href="./intro.css?v=7">
 </head><body>
 <div id="splash" role="dialog" aria-modal="true" aria-labelledby="intro-title">
   <div class="intro-stage">
@@ -19,7 +19,6 @@
     <h1 id="intro-title">ATLANT<span>WORKOUT</span></h1>
     <p>PERSONAL TRAINING TRACKER</p>
   </div>
-  <button id="startApp" type="button">Войти</button>
 </div>
 <div class="app-shell" id="appShell">
 <header class="topbar"><div><div class="brand">ATLANT WORKOUT</div><div class="subtitle">PERSONAL TRAINING TRACKER</div></div><div class="today" id="todayLabel"></div></header>
@@ -53,5 +52,35 @@
   });
 })();
 </script>
-</div><div id="modalRoot"></div><div id="toast" class="toast"></div><script src="app.js?atl=core1"></script>
+</div><div id="modalRoot"></div><div id="toast" class="toast"></div><script>
+(() => {
+  const splash = document.getElementById('splash');
+  const shell = document.getElementById('appShell');
+  const art = splash.querySelector('.intro-atlas');
+  let started = false, fallback;
+  function finish() {
+    clearTimeout(fallback);
+    shell.inert = false;
+    splash.remove();
+  }
+  function play() {
+    if (started || !splash.isConnected) return;
+    started = true;
+    clearTimeout(fallback);
+    shell.classList.add('ready');
+    splash.addEventListener('animationend', e => {
+      if (e.target === splash && e.animationName === 'atlFade') finish();
+    });
+    splash.classList.add('playing');
+    fallback = setTimeout(finish, 2700);
+  }
+  fallback = setTimeout(play, 1200);
+  if (art.complete) play();
+  else {
+    art.addEventListener('load', play, {once:true});
+    art.addEventListener('error', play, {once:true});
+  }
+})();
+</script>
+<script src="app.js?v=7"></script>
 </body></html>
