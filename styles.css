@@ -330,3 +330,21 @@ html.workout-open, html.workout-open body { overflow: hidden; overscroll-behavio
   .keyboard-open .sheet-header { display: none }
   .keyboard-open .modal-actions { padding-block: 3px }
 }
+
+/* One height for create and edit sheets. Keep the action row visible above iOS input. */
+.modal-backdrop {
+  padding-top: max(calc(env(safe-area-inset-top) + 6px),10.4dvh);
+  padding-bottom: max(2.4dvh,var(--home));
+}
+.modal { height: 100% }
+#modalForm,.modal .sheet-fields { flex: 1 1 auto }
+.modal .sheet-fields:has(> .field:last-child > textarea[name=note]) {
+  display: flex; flex-direction: column; gap: 12px;
+}
+.modal .sheet-fields:has(> .field:last-child > textarea[name=note]) > * {
+  margin-block: 0; flex-shrink: 0;
+}
+.modal .sheet-fields > .field:last-child:has(> textarea[name=note]) {
+  flex-grow: 1; grid-template-rows: auto minmax(74px,1fr);
+}
+.modal .field textarea[name=note] { height: 100% }
