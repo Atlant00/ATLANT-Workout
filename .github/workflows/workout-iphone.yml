@@ -10,11 +10,14 @@ on:
       - 'index.html'
       - 'qa/iphone.*'
       - '.github/workflows/workout-iphone.yml'
+concurrency:
+  group: workout-iphone-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
   iphone:
-    runs-on: macos-latest
+    runs-on: macos-26-intel
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
