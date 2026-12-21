@@ -1,0 +1,38 @@
+name: iPhone form preview
+on:
+  push:
+    branches: [preview/compact-final-114]
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Preview local forms in mobile Safari
+        run: |
+          set -eu
+          id=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; print(next(d["udid"] for ds in json.load(sys.stdin)["devices"].values() for d in ds if d["name"].startswith("iPhone")))')
+          xcrun simctl boot "$id"
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('app.js')
+          s=p.read_text()
+          show="""document.getElementById('splash')?.remove();const shell=document.getElementById('appShell');shell.inert=false;shell.hidden=false;"""
+          if Path('finance-ui.js').exists():
+              s=s.replace('db=req.result;restore()', 'db=req.result;'+show+"render();p=1;render();setTimeout(()=>edit('tx'),600)")
+          else:
+              s=s.replace('\nstartCloud();','\n'+show+'loading=false;render();openAction("program");')
+          p.write_text(s)
+          PY
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/server.log 2>&1 &
+          xcrun simctl bootstatus "$id" -b
+          xcrun simctl openurl "$id" http://127.0.0.1:8765/
+          sleep 15
+          xcrun simctl io "$id" screenshot /tmp/screen.png
+          sips -Z 860 -s format jpeg -s formatOptions 75 /tmp/screen.png --out /tmp/preview.jpg
+          cat /tmp/server.log
+          base64 -i /tmp/preview.jpg | fold -w 3000 | sed 's/^/SCREEN=/'
