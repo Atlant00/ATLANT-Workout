@@ -1,0 +1,30 @@
+name: Workout 1.1 iPhone Safari
+on:
+  push:
+    branches: ['feature/workout-1.1']
+    paths:
+      - 'workout-ui.js'
+      - 'app.js'
+      - 'rc/Workout/app.js'
+      - 'styles.css'
+      - 'index.html'
+      - 'qa/iphone.*'
+      - '.github/workflows/workout-iphone.yml'
+permissions:
+  contents: read
+jobs:
+  iphone:
+    runs-on: macos-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check Workout scripts
+        run: |
+          node --check workout-ui.js
+          node --check app.js
+          node --check rc/Workout/app.js
+          node --check rc/build.cjs
+      - name: Test Workout inputs and sheets in iPhone Safari
+        run: python3 qa/iphone.py
