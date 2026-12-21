@@ -1,4 +1,5 @@
 """Run a single guest session on a fresh macOS runner. No remote app services."""
+import atexit
 import http.server
 import json
 from pathlib import Path
@@ -16,6 +17,13 @@ phones = [phone for runtime, group in sorted(devices.items(), reverse=True)
 phone = next((p for p in phones if p['name'].endswith(' Pro')), phones[0])
 uid = phone['udid']
 print('Safari •', phone['name'], uid, flush=True)
+def shutdown():
+    try:
+        subprocess.run(['xcrun', 'simctl', 'shutdown', uid], timeout=15, check=False)
+    except subprocess.TimeoutExpired:
+        pass
+
+atexit.register(shutdown)
 if phone['state'] != 'Booted':
     sim('boot', uid)
 sim('bootstatus', uid, '-b')

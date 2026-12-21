@@ -22,10 +22,16 @@
     const box = get(selector);
     assert(box.scrollWidth <= box.clientWidth + 1, selector + ' horizontal overflow');
   }
-  async function submit() {
-    click('#modalForm [type=submit]');
-    await wait(340);
+  window.addEventListener('error', event => results.push('Script error: ' + event.message));
+  async function leave(selector) {
+    const form = get('#modalForm');
+    click(selector);
+    for (let i=0; form.isConnected && i<30; i++) await wait(50);
+    const invalid = form.querySelector(':invalid');
+    if (form.isConnected) assert(false, get('#sheet-title').textContent + ' still open, invalid field: ' +
+      (invalid?.name ?? 'none') + ', closing: ' + !!form.closest('[inert]'));
   }
+  const submit = () => leave('#modalForm [type=submit]');
   try {
     assert(/iPhone/.test(navigator.userAgent), 'Expected iPhone Safari');
     for(let i=0;i<120 && (document.querySelector('#splash') || !document.querySelector('[data-action=water]'));i++) await wait(100);
@@ -78,8 +84,7 @@
     assert(get('[data-set-reps]').value === '8','Whole reps');
     click('[data-action^="addset:"]');
     assert(get('[data-set-weight]').value === '12.5' && document.querySelectorAll('.set-row').length === 3,'Add set');
-    click('[data-action=close]');
-    await wait(340);
+    await leave('[data-action=close]');
     assert(!get('#appShell').inert,'Shell interactive');
     results.push('Program, sets, reps, reopening and closing');
     click('[data-tab=tournaments]');

@@ -197,7 +197,9 @@ const WorkoutUI = (() => {
     if (!backdrop || backdrop.inert) return;
     if (backdrop.contains(document.activeElement)) document.activeElement.blur();
     backdrop.inert = true;
+    let fallback;
     const finish = () => {
+      clearTimeout(fallback);
       if (root.firstElementChild !== backdrop) return;
       backdrop.remove();
       html.classList.remove('workout-open');
@@ -206,7 +208,9 @@ const WorkoutUI = (() => {
       opener = null;
       queueFit();
     };
-    if (reduced.matches) return finish();
+    if (reduced.matches || document.hidden) return finish();
+    // WebKit can pause animation timelines. Never leave the app inert waiting on a frame.
+    fallback = setTimeout(finish, 240);
     const sheet = backdrop.firstElementChild;
     sheet.animate([{transform:getComputedStyle(sheet).transform},{transform:'translateY(100%)'}],
       {duration:185,easing:'ease-in',fill:'forwards'});

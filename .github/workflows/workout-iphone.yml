@@ -18,9 +18,9 @@ permissions:
 jobs:
   iphone:
     runs-on: macos-26-intel
-    timeout-minutes: 8
+    timeout-minutes: 11
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
       - name: Check Workout scripts
