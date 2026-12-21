@@ -369,3 +369,27 @@ html body .field input[type=date] { padding-block: 0; padding-inline: 11px }
 .sheet-fields .checkline { min-height: 34px }
 .sheet-fields .weekday-picks label { min-height: 36px }
 .sheet-fields .weekday-picks label span { height: 36px; border-radius: 11px }
+
+/* Two equal input columns. Keep multi-control sections and actions intact. */
+
+#modalForm .sheet-fields:has(> .field), .card:has(> .field > [data-goal]), .sheet-fields .exercise-row {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  grid-auto-rows: max-content;
+  align-content: start;
+  align-items: end;
+  gap: 8px;
+}
+#modalForm .sheet-fields:has(> .field) > *, .card:has(> .field > [data-goal]) > * {
+  grid-column: 1 / -1; min-width: 0; margin-block: 0;
+}
+#modalForm .sheet-fields > .field:has(> :is(input,select,textarea)),
+.card:has(> .field > [data-goal]) > .field { grid-column: auto }
+.sheet-fields .exercise-inputs { display: contents }
+.sheet-fields .exercise-inputs input[data-quantity] { text-align: left; padding-inline: 11px }
+.sheet-fields .field > label { overflow-wrap: anywhere }
+.period-fields { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px }
+
+@media (max-width: 380px) {
+  html:root body .sheet-fields input[type=date] { padding-inline: 4px }
+}
