@@ -66,7 +66,41 @@
    const d=new Date(s+'T12:00:00Z');
    return !Number.isNaN(+d)&&d.toISOString().slice(0,10)===s;
  }
- window.AtlantBackup=Object.freeze({download,unpack,date});
+ function moveGuestBackup(store,guestKey,id){
+  if(!id||id==='guest')throw Error('missing owner');
+  const source='preimport:'+guestKey;
+  const read=store.get(source);
+  read.onsuccess=()=>{
+    if(read.result===undefined)return;
+    const dest='pretransfer:'+id+':'+Date.now()+':'+crypto.randomUUID();
+    store.add(read.result,dest);
+    store.delete(source);
+  };
+}
+function transferredCopies(db,table,id,panel,active){
+  if(!id||id==='guest'||!panel||!active())return;
+  const prefix='pretransfer:'+id+':';
+  const keys=db.transaction(table).objectStore(table).getAllKeys(IDBKeyRange.bound(prefix,prefix+'\uffff'));
+  keys.onsuccess=()=>{
+    if(!panel.isConnected||!active())return;
+    keys.result.forEach((key,i)=>{
+      const button=document.createElement('button');
+      button.type='button';button.className='secondary';
+      button.textContent='Копия до переноса'+(keys.result.length>1?' · '+(i+1):'');
+      button.onclick=()=>{
+        if(!active()||!panel.isConnected)return;
+        const read=db.transaction(table).objectStore(table).get(key);
+        read.onsuccess=()=>{
+          if(!active()||!panel.isConnected||!read.result)return;
+          const state=table==='accounts'?read.result.state:read.result;
+          if(state)AtlantBackup.download(state,'previous');
+        };
+      };
+      panel.append(button);
+    });
+  };
+}
+ window.AtlantBackup=Object.freeze({download,unpack,date,moveGuestBackup,transferredCopies});
  if('serviceWorker' in navigator&&window.isSecureContext)
    navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).catch(()=>console.warn(title+' · offline cache unavailable'));
 })();

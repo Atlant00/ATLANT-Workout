@@ -1,0 +1,41 @@
+name: ATLANT guest transfers
+on:
+  push:
+    branches: ['build/atlant-rc-1']
+    paths: ['rc/**', '.github/workflows/guest-check.yml']
+permissions:
+  contents: read
+jobs:
+  guest:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Atlant00/ATLANT-Finance
+          ref: 1962883c2a3b1f6106ff9ff50eeaaa29d9e1abb3
+          path: .inputs/Finance
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify guest transfer using isolated browser profiles
+        env:
+          ENGINE: ${{ matrix.browser }}
+        working-directory: rc
+        run: |
+          set -eu
+          npm install --ignore-scripts --no-audit --no-fund
+          node build.cjs
+          npm install --ignore-scripts --no-audit --no-fund --no-save playwright@1.58.2
+          ./node_modules/.bin/playwright install --with-deps "$ENGINE" > "$RUNNER_TEMP/install.log"
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory dist > "$RUNNER_TEMP/qa-http.log" 2>&1 &
+          trap 'kill $! 2>/dev/null || true' EXIT
+          node guest-check.cjs

@@ -190,6 +190,18 @@ function localWrite(db,key,record,check,backup=false) {
     read.onsuccess=()=>{
       if ((read.result?.counter||0)!==check) { tx.abort(); return; }
       if(backup&&read.result)store.put(read.result,'preimport:'+key);
+      if(key!=='guest'&&Object.hasOwn(record,'transfer')){
+        const version=record.transfer;
+        const guest=store.get('guest');
+        guest.onsuccess=()=>{
+          if((guest.result?.counter||0)!==version){tx.abort();return}
+          AtlantBackup.moveGuestBackup(store,'guest',key);
+          store.put({state:blank(),rev:0,pr:0,dirty:false,counter:version+1},'guest');
+          delete record.transfer;
+          store.put(record,key);
+        };
+        return;
+      }
       store.put(record,key);
     };
   });
@@ -215,7 +227,14 @@ function makeCache(db, notify) {
       const copy=structuredClone({...record,counter});
       writeChain=writeChain.then(async()=>{
         if (broken) return;
-        try {await localWrite(db,key,copy,check)}
+        try {
+          const moving=Object.hasOwn(copy,'transfer')&&key!=='guest';
+          await localWrite(db,key,copy,check);
+          if(moving){
+            delete record.transfer;
+            try{localStorage.setItem('atlant.core.migrated','1');localStorage.setItem('atlant.workout.guestMoved',crypto.randomUUID())}catch{}
+          }
+        }
         catch(e) {broken=true;notify(e.message==='another-tab'?'Другая вкладка изменила данные. Экспортируй копию и обнови страницу.':'Не удалось сохранить на устройстве. Экспортируй данные.')}
       });
       return writeChain;
@@ -266,6 +285,8 @@ function accountPanel(view){
     button.onclick=fn;actions.append(button);return button;
   }
   if(signed){
+    const id=owner;
+    AtlantBackup.transferredCopies(db,'accounts',id,actions,()=>owner===id&&signed?.id===id&&!loading);
     add('Синхронизировать',()=>conflict?resolveConflict():sync(true),true).setAttribute('data-sync','');
     add('Выйти',signOut);
     localRead(db,'backup:'+owner).then(copy=>{
@@ -276,8 +297,13 @@ function accountPanel(view){
     add('Войти',()=>authForm('login'),true);
     add('Регистрация',()=>authForm('signup'));
   }
-  localRead(db,'preimport:'+owner).then(copy=>{
-    if(copy?.state&&card.isConnected)add('Копия до импорта',()=>AtlantBackup.download(copy.state,'previous'));
+  const currentOwner=owner;
+  const previousKey='preimport:'+currentOwner;
+  localRead(db,previousKey).then(copy=>{
+    if(copy?.state&&card.isConnected)add('Копия до импорта',async()=>{
+      const latest=await localRead(db,previousKey);
+      if(!loading&&owner===currentOwner&&card.isConnected&&latest?.state)AtlantBackup.download(latest.state,'previous');
+    });
   }).catch(()=>{});
   const first=view.querySelector('.card');
   if(first) first.after(card);else view.append(card);
@@ -510,7 +536,7 @@ async function sync(manual=false){
       record.dirty=current!==generation;
       await cache.put(owner,record);
     }
-    if(!record.dirty&&!cache.broken){await finishTransfer(); if(!cache.broken&&!record.dirty)ok()}
+    if(!record.dirty&&!cache.broken)ok()
   } catch(e) {
     if (e.code==='PT409'||e.message==='version_conflict'){
       try{markConflict(await remoteCopy());if(manual)queueMicrotask(resolveConflict)}
@@ -666,6 +692,12 @@ async function restore(){
     return;
   }
   if(record){
+    if(Object.hasOwn(record,'transfer')){
+      const guest=await localRead(db,'guest');
+      if((guest?.counter||0)!==record.transfer)delete record.transfer;
+      await cache.put(owner,record);
+      if(cache.broken)throw Error('cache');
+    }
     data=sanitize(record.state,blank);record.state=data;
     notify('Открыта локальная копия','idle');return;
   }
@@ -684,18 +716,15 @@ async function restore(){
   }
   data=record.state;
   await cache.put(owner,record);
+  if(cache.broken&&Object.hasOwn(record,'transfer'))throw Error('cache');
   if(!cache.broken)notify('Загружаем профиль…','idle');
 }
-async function finishTransfer(){
-  if(!Object.hasOwn(record,'transfer')||!record.rev||record.dirty)return;
-  const guest=await localRead(db,'guest');
-  if((guest?.counter||0)===record.transfer) {
-    if(guest)await localRemove(db,'guest');
-    localStorage.setItem('atlant.core.migrated','1');
+window.addEventListener('storage',e=>{
+  if(e.key==='atlant.workout.guestMoved'&&owner==='guest'){
+    document.getElementById('appShell').hidden=true;
+    location.reload();
   }
-  delete record.transfer;
-  await cache.put(owner,record);
-}
+});
 async function startCloud(){
   try{
     await restore();loading=false;render();

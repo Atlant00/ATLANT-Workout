@@ -144,7 +144,12 @@ if(p===5)h+=wrap('Накопления <big>'+paint('z',money(sum(D.goals,g=>g.s
 if(p===6){let cs=D.cats.filter(c=>c.type==='out'&&c.value);h+=wrap('Потрачено в пределах категорий с лимитом <big>'+money(sum(cs,amount))+'</big>'+progress(sum(cs,amount),sum(cs,c=>c.value),false))+wrap(listCats('out',true))}
 if(p===7)h+=wrap('Ежемесячно <big>'+money(sum(D.fixed,f=>f.value))+'</big>')+D.fixed.slice().sort((a,b)=>a.day-b.day).map(f=>wrap(btn('fixed:'+f.id,'<span>'+esc(f.name)+'<small>'+f.day+' числа</small></span><b>'+money(f.value)+'</b>')+(period().some(t=>t.fixedId===f.id)?paint('g','Оплачено ✓'):btn('pay:'+f.id,'Отметить оплату')))).join('');
 if(p===8)h+=['out','in'].map(k=>wrap('<h2>'+(k==='out'?'Расходы':'Доходы')+'</h2>'+D.cats.filter(c=>c.type===k).map(c=>btn('cats:'+c.id,title(c.icon,c.name)+'<span>'+(c.value?money(c.value):'')+' <i class="dot" style="--c:'+palette[c.color]+'"></i></span>','row item')).join(''))).join('');
-app.innerHTML=h;if($('#q'))$('#q').oninput=e=>$('#results').innerHTML=transactions(e.target.value)
+app.innerHTML=h;
+if(p===4&&owner&&viewReady){
+  const id=owner;
+  AtlantBackup.transferredCopies(db,'state',id,app.querySelector('.atl-account .atl-row'),()=>viewReady&&owner===id);
+}
+if($('#q'))$('#q').oninput=e=>$('#results').innerHTML=transactions(e.target.value)
 }
 
 function save(next){
@@ -361,6 +366,7 @@ function commit(id,expected,record,options={}){
         if(options.backup)store.put((id?previous.result?.data:previous.result)||options.before,'preimport:'+key);
         store.put(record,key);store.put(expected+1,'rc:'+key);
         if(guest){
+          AtlantBackup.moveGuestBackup(store,'data',id);
           store.put(oldGuest.result,'transferred:'+key);
           store.put(blank,'data');
           store.put(guest.counter+1,'rc:data');
