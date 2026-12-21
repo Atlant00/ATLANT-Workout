@@ -17,6 +17,7 @@
     "SHA256SUMS.txt",
     "styles.css",
     "calendar.js",
+    "workout-ui.js",
     "inter-latin.woff2",
     "inter-cyrillic.woff2",
     "inter-cyrillic-ext.woff2",

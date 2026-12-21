@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>ATLANT Workout 1.0</title><link rel="stylesheet" href="styles.css?atl=nav2">
+<title>ATLANT Workout 1.1</title><link rel="stylesheet" href="styles.css?atl=1.1">
 <meta name="apple-mobile-web-app-title" content="ATLANT Workout">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="900x900" href="./atlas.webp">
@@ -24,7 +24,7 @@
 <div class="app-shell" id="appShell">
 <header class="topbar"><div><div class="brand">ATLANT WORKOUT</div><div class="subtitle">PERSONAL TRAINING TRACKER</div></div><div class="today" id="todayLabel"></div></header>
 <main id="view" class="view"></main>
-<nav class="tabbar" id="tabbar">
+<nav class="tabbar" id="tabbar" aria-label="Разделы">
 <div class="tab-indicator" aria-hidden="true"></div>
 <button data-tab="dashboard" class="active"><span><svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10Q3 9 4 8L10 3Q12 1.5 14 3L20 8Q21 9 21 10V19Q21 21 19 21H15V15Q15 14 14 14H10Q9 14 9 15V21H5Q3 21 3 19Z"/></svg></span><small>Главная</small></button>
 <button data-tab="training"><span><svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><g transform="rotate(-35 12 12)"><rect x="3.5" y="5" width="4" height="14" rx="1.8"/><rect x="16.5" y="5" width="4" height="14" rx="1.8"/><path d="M7.5 12h9M1 9v6M23 9v6"/></g></svg></span><small>Тренировки</small></button>
@@ -53,7 +53,7 @@
   });
 })();
 </script>
-</div><div id="modalRoot"></div><div id="toast" class="toast"></div><script>
+</div><div id="modalRoot"></div><div id="toast" role="status" class="toast"></div><script>
 (() => {
   function startCamera(splash, art, earth) {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -213,5 +213,6 @@ void main(){
   Promise.all(reduce?[ready(art)]:[ready(art),ready(earth)]).then(play);
 })();
 </script>
-<script src="app.js?v=7"></script>
+<script src="./workout-ui.js"></script>
+<script src="app.js?v=1.1"></script>
 </body></html>

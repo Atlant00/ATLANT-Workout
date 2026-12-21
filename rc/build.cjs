@@ -47,6 +47,10 @@ for(const name of ['Finance','Workout']){
   write('supabase.js',pack);
   write('app.js',read(name+'/app.js'));
   let index=read(path.join(source,'index.html'));
+  if(workout){
+    copy('workout-ui.js');
+    index=index.replace('styles.css?atl=1.1','styles.css').replace('app.js?v=1.1','app.js?v=7');
+  }
   const scripts=workout?['calendar.js','intro.js']:['intro.js'];
   index=index.replace(/<script>([\s\S]*?)<\/script>/gi,(_,code)=>{
     const filename=scripts.shift();
