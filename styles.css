@@ -331,20 +331,32 @@ html.workout-open, html.workout-open body { overflow: hidden; overscroll-behavio
   .keyboard-open .modal-actions { padding-block: 3px }
 }
 
-/* One height for create and edit sheets. Keep the action row visible above iOS input. */
-.modal-backdrop {
-  padding-top: max(calc(env(safe-area-inset-top) + 6px),10.4dvh);
-  padding-bottom: max(2.4dvh,var(--home));
+
+/* Compact iPhone fields shared by Finance and Workout. */
+:root { --control-height: 40px; --control-radius: 13px }
+html:root body :is(input:not([type=checkbox],[type=radio],[type=file],[type=hidden],[type=range],[type=color],[type=submit],[type=button]),select,textarea) {
+  box-sizing: border-box;
+  width: 100%; max-width: 100%; min-width: 0;
+  height: var(--control-height); min-height: var(--control-height); max-height: var(--control-height);
+  padding: 0 11px; border-radius: var(--control-radius);
+  font-size: 16px; line-height: 20px;
 }
-.modal { height: 100% }
-#modalForm,.modal .sheet-fields { flex: 1 1 auto }
-.modal .sheet-fields:has(> .field:last-child > textarea[name=note]) {
-  display: flex; flex-direction: column; gap: 12px;
+html body input[type=date]::-webkit-date-and-time-value {
+  line-height: 38px; min-height: 0; margin: 0; text-align: left;
 }
-.modal .sheet-fields:has(> .field:last-child > textarea[name=note]) > * {
-  margin-block: 0; flex-shrink: 0;
+html body .field textarea, html body .sheet-fields textarea {
+  padding: 9px 11px; resize: none; overflow-y: auto;
 }
-.modal .sheet-fields > .field:last-child:has(> textarea[name=note]) {
-  flex-grow: 1; grid-template-rows: auto minmax(74px,1fr);
+
+.field { gap: 5px; margin-block: 9px }
+.field > label { line-height: 16px }
+.sheet-fields > .field:first-child { margin-top: 0 }
+.sheet-fields > .field:last-child { margin-bottom: 0 }
+.exercise-row { margin: 4px 0; padding: 0; border: 0; gap: 9px }
+.exercise-row + .exercise-row { border-top: 1px solid var(--line); padding-top: 10px; margin-top: 10px }
+.exercise-row .field { margin: 0 }
+html body :is(.exercise-inputs,.set-row) input[data-quantity] {
+  padding-inline: 3px; text-align: center;
 }
-.modal .field textarea[name=note] { height: 100% }
+html body .field input[type=date] { padding-block: 0; padding-inline: 11px }
+.modal-backdrop { padding-bottom: max(2.4dvh,var(--home)) }
