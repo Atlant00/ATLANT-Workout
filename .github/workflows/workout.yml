@@ -15,4 +15,6 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - run: node tests/model.mjs
+      - run: npm install --no-save --ignore-scripts playwright@1.56.1
+      - run: node tests/check.mjs
+

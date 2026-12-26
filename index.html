@@ -1,220 +1,36 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>ATLANT Workout 1.1</title><link rel="stylesheet" href="styles.css?atl=1.1.6">
-<meta name="apple-mobile-web-app-title" content="ATLANT Workout">
-<link rel="manifest" href="./manifest.webmanifest">
-<link rel="apple-touch-icon" sizes="900x900" href="./atlas.webp">
-<link rel="icon" type="image/webp" href="./atlas.webp">
-<link rel="preload" as="image" href="./atlantic.jpg?v=9" media="(prefers-reduced-motion: no-preference)">
-<link rel="stylesheet" href="./intro.css?v=9">
-<style>atlant-streak{display:inline-flex;align-items:center;justify-content:center;gap:5px;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1;font-weight:620;vertical-align:middle}
-atlant-streak svg{width:18px;height:20px;flex:none;filter:drop-shadow(0 0 5px #ffffff57)}
-</style></head><body>
-<div id="splash" role="dialog" aria-modal="true" aria-labelledby="intro-title">
-  <div class="intro-stage">
-    <img class="intro-atlas" width="900" height="900" fetchpriority="high" src="./atlas.webp" alt="Атлант держит Землю на плечах">
-  </div>
-  <div class="intro-brand">
-    <h1 id="intro-title">ATLANT<span>WORKOUT</span></h1>
-    <p>PERSONAL TRAINING TRACKER</p>
-  </div>
-</div>
-<div class="app-shell" id="appShell">
-<header class="topbar"><div><div class="brand">ATLANT WORKOUT</div><div class="subtitle">PERSONAL TRAINING TRACKER</div></div><div class="today" id="todayLabel"></div></header>
-<main id="view" class="view"></main>
-<nav class="tabbar" id="tabbar" aria-label="Разделы">
-<div class="tab-indicator" aria-hidden="true"></div>
-<button data-tab="dashboard" class="active"><span><svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10Q3 9 4 8L10 3Q12 1.5 14 3L20 8Q21 9 21 10V19Q21 21 19 21H15V15Q15 14 14 14H10Q9 14 9 15V21H5Q3 21 3 19Z"/></svg></span><small>Главная</small></button>
-<button data-tab="training"><span><svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><g transform="rotate(-35 12 12)"><rect x="3.5" y="5" width="4" height="14" rx="1.8"/><rect x="16.5" y="5" width="4" height="14" rx="1.8"/><path d="M7.5 12h9M1 9v6M23 9v6"/></g></svg></span><small>Тренировки</small></button>
-<button data-tab="records"><span><svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3H17Q18 3 18 4V8C18 17 6 17 6 8V4Q6 3 7 3ZM6 5H3Q2 5 2 6Q2 11 6.8 11M18 5H21Q22 5 22 6Q22 11 17.2 11M12 15V18M7 21Q7 18 10 18H14Q17 18 17 21Z"/></svg></span><small>Рекорды</small></button>
-<button data-tab="tournaments"><span><svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 11 3 3Q2.7 2 4 2H8L12 9M12 9L16 2H20Q21.3 2 21 3L16.5 11"/><circle cx="12" cy="15.5" r="6.5"/><path d="M10.5 14.5 12.5 13V18"/></svg></span><small>Турниры</small></button>
-<button data-tab="calendar"><span><svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="19" height="17" rx="4"/><path d="M7.5 2V7M16.5 2V7M3 10H21"/><text id="tab-calendar-day" x="12" y="19" text-anchor="middle" fill="currentColor" stroke="none" font-family="system-ui,sans-serif" font-size="9.5" font-weight="750"> </text></svg></span><small>Календарь</small></button>
-<button data-tab="statistics"><span><svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19V13a2 2 0 0 1 4 0v6a2 2 0 0 1-4 0ZM10 19V5a2 2 0 0 1 4 0v14a2 2 0 0 1-4 0ZM17 19V9a2 2 0 0 1 4 0v10a2 2 0 0 1-4 0Z"/></svg></span><small>Статистика</small></button>
-<button data-tab="profile"><span>◉</span><small>Профиль</small></button>
-</nav>
-<script>
-(() => {
-  const day = document.getElementById('tab-calendar-day');
-  let timer;
-  function refreshDay() {
-    clearTimeout(timer);
-    const now = new Date();
-    day.textContent = String(now.getDate());
-    const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
-    timer = setTimeout(refreshDay, midnight - now);
-  }
-  refreshDay();
-  window.addEventListener('pageshow', refreshDay);
-  window.addEventListener('focus', refreshDay);
-  document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) refreshDay();
-  });
-})();
-</script>
-</div><div id="modalRoot"></div><div id="toast" role="status" class="toast"></div><script>
-(() => {
-  function startCamera(splash, art, earth) {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const canvas = document.createElement('canvas');
-    canvas.className = 'atl-camera';
-    const gl = canvas.getContext('webgl', {alpha:false, antialias:false, depth:false, stencil:false});
-    if (!gl) return;
-    const release = () => {
-      splash.classList.remove('cinema');
-      canvas.remove();
-      gl.getExtension('WEBGL_lose_context')?.loseContext();
-    };
-    try {
-      const program = gl.createProgram();
-      function attach(type, code) {
-        const shader = gl.createShader(type);
-        gl.shaderSource(shader,code);
-        gl.compileShader(shader);
-        gl.attachShader(program,shader);
-        gl.deleteShader(shader);
-      }
-      attach(gl.VERTEX_SHADER, `attribute vec2 pos;
-        varying vec2 uv;
-        void main(){ uv=vec2(.5)+pos*vec2(.5,-.5); gl_Position=vec4(pos,0.,1.); }`);
-      attach(gl.FRAGMENT_SHADER, `precision highp float;
-varying vec2 uv;
-uniform sampler2D photo, ocean;
-uniform vec2 viewport, focus;
-uniform float span, shutter, mapped, light;
-vec3 scene(vec2 d, float amount){
-  vec3 c=vec3(0.);
-  if(amount<1.) c=texture2D(photo,vec2(.5,.177)+d).rgb;
-  if(amount>0.) c=mix(c,texture2D(ocean,vec2(.5,.42)+d/.375).rgb,amount);
-  return c;
-}
-void main(){
-  vec2 ray=(uv-focus)*viewport;
-  vec2 d=ray/span;
-  float r=length(d-vec2(0.,.03));
-  float amount=mapped*(1.-smoothstep(.132,.17,r))* (1.-smoothstep(.085,.119,d.y));
-  float radius=length(ray)/min(viewport.x,viewport.y);
-  float blur=shutter*smoothstep(.065,.55,radius);
-  vec3 c=scene(d,amount);
-  if(blur>.001){
-    vec3 acc=vec3(0.);
-    float jitter=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.005837))));
-    for(int i=0;i<7;i++){
-      float a=(float(i)+jitter)/7.-.5;
-      acc+=scene(d*(1.+a*blur),amount);
-    }
-    c=mix(c,acc/7.,smoothstep(.0,.032,blur)*.92);
-  }
-  gl_FragColor=vec4(max(vec3(0.),c*(1.+light*.68)-light*.115),1.);
-}`);
-      gl.linkProgram(program);
-      if (!gl.getProgramParameter(program,gl.LINK_STATUS)) return release();
-      gl.useProgram(program);
-      gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
-      gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
-      const pos = gl.getAttribLocation(program,'pos');
-      gl.enableVertexAttribArray(pos);
-      gl.vertexAttribPointer(pos,2,gl.FLOAT,false,0,0);
-      const u = {};
-      for(const key of ['photo','ocean','viewport','focus','span','shutter','mapped','light'])
-        u[key]=gl.getUniformLocation(program,key);
-      function upload(unit, name, img) {
-        gl.activeTexture(gl.TEXTURE0+unit);
-        gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
-        for(const p of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D,p,gl.CLAMP_TO_EDGE);
-        gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
-        gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);
-        gl.uniform1i(u[name],unit);
-      }
-      upload(0,'photo',art);
-      // Lock the artwork before the first visible frame. Never swap during the move.
-      const detailed = earth.complete && earth.naturalWidth > 0;
-      if(detailed) upload(1,'ocean',earth);
-      else gl.uniform1i(u.ocean,0);
-      gl.uniform1f(u.mapped,detailed?1:0);
-      if(gl.getError()!==gl.NO_ERROR) return release();
-      const clamp=x=>Math.max(0,Math.min(1,x));
-      const smooth=x=>x*x*(3-2*x);
-      let w=0,h=0,size=0,clock;
-      const draw = ms => {
-        if(w!==splash.clientWidth || h!==splash.clientHeight){
-          w=splash.clientWidth; h=splash.clientHeight;
-          size=art.offsetWidth;
-          const ratio=Math.min(window.devicePixelRatio || 1,3840/Math.max(w,h),
-            Math.sqrt(3840*2160/(w*h)));
-          canvas.width=Math.max(1,Math.round(w*ratio));
-          canvas.height=Math.max(1,Math.round(h*ratio));
-          gl.viewport(0,0,canvas.width,canvas.height);
-          gl.uniform2f(u.viewport,w,h);
-        }
-        const t=clamp((ms-1000)/1500);
-        const move=smooth(clamp(t*1.5));
-        const zoom=Math.exp(.075*ms/2500+1.46*smooth(t));
-        gl.uniform2f(u.focus,.5,.5-(.12+.323*size/h)*(1-move));
-        gl.uniform1f(u.span,size*zoom);
-        gl.uniform1f(u.shutter,.135*Math.sin(Math.PI*t)**2);
-        gl.uniform1f(u.light,1-smooth(clamp(ms/1000)));
-        gl.drawArrays(gl.TRIANGLES,0,3);
-      };
-      draw(0);
-      if(gl.getError()!==gl.NO_ERROR || gl.isContextLost()) return release();
-      splash.append(canvas);
-      splash.classList.add('cinema');
-      function frame(){
-        try{
-          if(!splash.isConnected || gl.isContextLost()) return release();
-          const ms=clock.currentTime || 0;
-          draw(ms);
-          if(ms<2500) requestAnimationFrame(frame);
-          else release();
-        }catch{release()}
-      }
-      return () => {
-        clock=splash.getAnimations().find(a=>a.animationName==='atlFade');
-        if(!clock) return release();
-        requestAnimationFrame(frame);
-      };
-    } catch {release()}
-  }
-  const splash = document.getElementById('splash');
-  const shell = document.getElementById('appShell');
-  const art = splash.querySelector('.intro-atlas');
-  const earth = new Image();
-  earth.decoding = 'async';
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (!reduce) earth.src='./atlantic.jpg?v=9';
-  let started=false, fallback;
-  function finish(){
-    clearTimeout(fallback);
-    shell.inert=false;
-    splash.remove();
-  }
-  function play(){
-    if(started || !splash.isConnected) return;
-    started=true;
-    clearTimeout(fallback);
-    fallback=setTimeout(finish,2900);
-    shell.classList.add('ready');
-    splash.addEventListener('animationend',e=>{
-      if(e.target===splash && e.animationName==='atlFade') finish();
-    });
-    let animate;
-    try{if(art.naturalWidth && !reduce) animate=startCamera(splash,art,earth)}catch{}
-    splash.classList.add('playing');
-    animate?.();
-  }
-  const ready = img => img.decode ? img.decode().catch(()=>{}) :
-    img.complete ? Promise.resolve() : new Promise(resolve=>{
-      img.addEventListener('load',resolve,{once:true});
-      img.addEventListener('error',resolve,{once:true});
-    });
-  fallback=setTimeout(play,1250);
-  Promise.all(reduce?[ready(art)]:[ready(art),ready(earth)]).then(play);
-})();
-</script>
-<script src="./workout-ui.js"></script>
-<script src="app.js?v=1.1.5"></script>
-<script src="./atlant-glass.js?v=1"></script><script src="./atlant-streak.js" data-auth="sb-oxincivuxcponxqissca-auth-token"></script></body></html>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="ATLANT Workout">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://oxincivuxcponxqissca.supabase.co; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="application-version" content="1.0.0">
+  <title>ATLANT Workout</title>
+  <link rel="icon" href="./atlas.webp">
+  <link rel="apple-touch-icon" href="./atlas.webp">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./styles/tokens.css">
+  <link rel="stylesheet" href="./styles/app.css">
+  <link rel="stylesheet" href="./styles/glass.css">
+  
+  <script type="module" src="./src/app.js"></script>
+<script defer src="./atlant-streak.js" data-auth="sb-oxincivuxcponxqissca-auth-token"></script>
+  <link rel="stylesheet" href="./styles/editor.css">
+  <link rel="stylesheet" href="./styles/workout.css">
+</head>
+<body>
+  <div class="ambient" aria-hidden="true"></div>
+  <main>
+    <header class="top"><div class="brand"><img src="./atlas.webp" width="32" height="32" alt="">ATLANT <span>Workout</span></div><div class="quick-profile"><button class="streak-pill" data-act="tab" data-id="3" title="Серия ATLANT"><atlant-streak></atlant-streak></button><button id="account" data-act="tab" data-id="3" aria-label="Открыть профиль"></button></div></header>
+    <div class="heading"><div><div id="date"></div><h1 id="heading">Главная</h1></div><div id="action"></div></div>
+    <div id="view"><p>Открываем Workout…</p><a href="./index.html">Повторить запуск</a></div>
+    <a hidden id="retry" href="./index.html">Повторить</a>
+  <input hidden id="upload" type="file" accept=".json,application/json"><button hidden id="upgrade" class="soft">Установить обновление</button></main>
+  <nav aria-label="Разделы Workout"></nav>
+  <dialog aria-labelledby="modalTitle"><form></form></dialog>
+  <div id="toast" role="status"></div>
+</body></html>
