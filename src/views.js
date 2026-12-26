@@ -52,11 +52,11 @@ function home(d,l){
  const name=active?.name||next?.name||w?.name||(d.programs.length?'Свободный день':'Первая программа')
  const label=active?'Продолжить':next?'Начать тренировку':w?'Итоги тренировки':d.programs.length?'К программам':'Создать программу'
  const count=l.done.filter(x=>x.date>=week(date)&&x.date<=date).length
- const percent=active?tally(active).percent:next?0:w?100:Math.round(100*new Set(l.done.filter(x=>x.date>=week(date)&&x.date<=date).map(x=>x.date)).size/7)
- const ring='<div class="meter"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44"/><circle cx="50" cy="50" r="44" pathLength="100" stroke-dasharray="'+percent+' 100"/></svg><b>'+(active?percent+'%':next?next.exercises.length+' упр.':count+' тр.')+'</b></div>'
+ const percent=active?tally(active).percent:next?0:w?tally(w).percent:Math.round(100*new Set(l.done.filter(x=>x.date>=week(date)&&x.date<=date).map(x=>x.date)).size/7)
+ const ring='<div class="meter"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44"/><circle cx="50" cy="50" r="44" pathLength="100" stroke-dasharray="'+percent+' 100"/></svg><b>'+(active||(!next&&w)?percent+'%':next?next.exercises.length+' упр.':count+' тр.')+'</b></div>'
  const hero=btn(action,'<div class="heroInfo"><div class="eyebrow">'+(active?'Идёт тренировка':next?'Сегодня по плану':w?'Сегодня выполнено':'Тренировки за неделю')+'</div><strong>'+esc(name)+'</strong><span>'+label+' '+glyph('›')+'</span></div>'+ring,active?.id||next?.id||w?.id|| (action==='tab'?1:''),'glass hero')
  return hero+weekStrip(l,date)+(plans.length>(active?0:1)?panel('Ещё сегодня',plans.slice(active?0:1).map(plan).join('')):'')+
- '<div class="pair">'+metric('section','Серия тренировок',l.streak,'дней по плану','stats')+metric('section','Личные рекорды',l.records.length,esc(l.records[0]?.name||'Все результаты'),'records')+'</div>'+
+ '<div class="pair">'+metric('section','Серия тренировок',l.streak,'без пропусков','stats')+metric('section','Личные рекорды',l.records.length,esc(l.records[0]?.name||'Все результаты'),'records')+'</div>'+
  pane(row('tournaments',up?.id||'',up?esc(up.name):'Ближайший турнир',up?fmt(up.date):'Добавить',up?esc(up.city||'Турнир'):'Дата и место'))+
  title('Сегодня',add('quick','Добавить'))+
  '<div class="pair">'+metric('foods','Питание',num(s.kcal)+' <em>ккал</em>','Б '+num(s.protein)+' · Ж '+num(s.fat)+' · У '+num(s.carbs))+metric('waters','Вода',num(s.water)+' <em>мл</em>',d.goals.water?'из '+num(d.goals.water)+' мл':'Добавить воду')+'</div>'+

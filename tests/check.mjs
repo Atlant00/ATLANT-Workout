@@ -1,4 +1,5 @@
 import './model.mjs'
+import './cloud.mjs'
 import {chromium,webkit} from 'playwright'
 import {createServer} from 'node:http'
 import {readFile} from 'node:fs/promises'
@@ -82,7 +83,39 @@ try{
      await click('#view [data-id=stats]')
      await page.waitForSelector('.plot')
      await act('range')
-     await page.evaluate(()=>navigator.serviceWorker.ready.then(()=>true))
+     const migration=await page.evaluate(async()=>{
+       const request=r=>new Promise((resolve,reject)=>{
+         r.onsuccess=()=>resolve(r.result)
+         r.onerror=()=>reject(r.error)
+       })
+       const old=await request(indexedDB.open('atlant.core.workout'))
+       const key='synthetic'
+       const record={rev:4,pr:7,dirty:true,state:{profile:{name:'Old'},workouts:[],records:[{date:'2025-11-01',id:'old',name:'Old record'}]}}
+       await request(old.transaction('accounts','readwrite').objectStore('accounts').put(record,key))
+       const {restore,commit,backup}=await import('/src/store.js')
+       const saved=await restore(key)
+       const original=await backup(key,'original')
+       const fresh=await commit(key,saved,{...saved,data:{...saved.data,records:[]}},'Удаление')
+       let staleRejected=false
+       try{await commit(key,saved,saved)}catch{staleRejected=true}
+       const intact=await request(old.transaction('accounts').objectStore('accounts').get(key))
+       old.close()
+       return saved.rev===4&&saved.pr===7&&saved.dirty&&original.data.records[0].name==='Old record'&&
+         saved.data.version===2&&!fresh.data.records.length&&staleRejected&&
+         (await backup(key,'undo')).data.records.length===1&&intact.state.records.length===1
+     })
+     assert.ok(migration)
+     const ms=await page.evaluate(()=>{
+       const samples=[]
+       for(let i=0;i<120;i++){
+         const b=document.querySelectorAll('nav button')[i%4],t=performance.now()
+         b.click();samples.push(performance.now()-t)
+       }
+       return samples.sort((a,b)=>a-b)[113]
+     })
+     console.log(engine.name(),'Synthetic tab handler p95 ms',ms)
+     await page.waitForFunction(()=>!!navigator.serviceWorker.controller)
+
      down=true
      await page.reload({waitUntil:'domcontentloaded'})
      await page.waitForSelector('.hero')

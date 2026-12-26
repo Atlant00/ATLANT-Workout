@@ -79,6 +79,7 @@ export function edit(k,x,d,l,u,persist,auth,act){
      await chain
      const follow=await fn()
      dialog.close()
+     await act('refresh','')
      if(typeof follow==='function')await follow()
    }catch(e){showError(e)}finally{busy=false}
  }

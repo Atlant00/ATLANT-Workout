@@ -151,6 +151,7 @@ async function auth(k,v){
  location.reload()
 }
 async function act(a,key){
+ if(a==='refresh'){if(redraw){redraw=false;render()}return}
 
  if(a==='tab')return go(key)
  if(a==='section'){
