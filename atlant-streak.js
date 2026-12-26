@@ -11,20 +11,29 @@
   const owner=()=>session()?.user?.id||'guest';
   const cache=key=>{const v=read(key);return v?.days&&Array.isArray(v.pending)&&Array.isArray(v.days)?v:{days:[],pending:[]}};
   const save=(key,v)=>{try{localStorage.setItem(key,JSON.stringify(v))}catch{}};
-  let summary='',last='',updated=0,running=false;
+  let summary='',total=0,last='',updated=0,running=false;
   function show(days){
     const calendar=new Set(days),d=new Date();d.setHours(12,0,0,0);
     let count=0;
     while(calendar.has(date(d))){count++;d.setDate(d.getDate()-1)}
-    summary=label(count)+' подряд';
+    if(count===total&&summary)return;
+    total=count;summary=label(count)+' подряд';
     document.querySelectorAll('atlant-streak').forEach(el=>el.paint());
   }
   customElements.define('atlant-streak',class extends HTMLElement{
-    connectedCallback(){this.paint();queueMicrotask(()=>track())}
+    connectedCallback(){
+      if(!this.counter){
+        this.innerHTML='<svg width="20" height="22" viewBox="0 0 24 26" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M13 1C13.9 6.9 6 8.6 7.3 14.5c-1.6-.9-2.3-2.5-2.5-4.1C2.8 12.7 2 15 2.5 17.8 3.2 22.2 7.4 25 12 25s9.5-3.1 9.5-9.2C21.5 9.7 16.8 4 13 1Zm-.1 12c.5 3.3-4 4.2-4 7.3a3.3 3.3 0 0 0 6.6 0c.1-2.7-1-4.9-2.6-7.3Z"/></svg><span></span>';
+        this.counter=this.lastElementChild;
+      }
+      this.paint();
+      const user=owner();
+      if(user!=='guest'&&last!==prefix+user+date(new Date()))queueMicrotask(()=>track());
+    }
     paint(){
-      this.textContent=summary||'—';
+      this.counter.textContent=summary?String(total):'—';
       this.title='Дни подряд в любом приложении ATLANT. Один день учитывается один раз.';
-      this.setAttribute('aria-label','Серия ATLANT · '+this.textContent);
+      this.setAttribute('role','img');this.setAttribute('aria-label','Серия ATLANT · '+summary);
     }
   });
   async function track(force=false){
