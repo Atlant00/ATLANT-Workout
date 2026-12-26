@@ -14,6 +14,7 @@ try{
    assert.equal(body.p_profile_revision,3)
    assert(!('name' in body.p_payload.profile))
    assert.equal(body.p_name,'Cloud')
+   if(body.p_profile_revision!==remote.profile_revision)return new Response('',{status:409})
    writes++
    return Response.json({revision:3,profile_revision:3})
  }

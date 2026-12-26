@@ -72,22 +72,43 @@ export function edit(k,x,d,l,u,persist,auth,act){
    form.querySelector('[role=alert]').textContent=e.message
    body.scrollTop=body.scrollHeight;fit()
  }
+ let timer,dirty=false
+ const flush=()=>{
+   clearTimeout(timer)
+   if(!dirty||!form.checkValidity())return
+   dirty=false
+   const item=workout(false)
+   chain=chain.then(()=>put(item)).then(()=>{problem=null}).catch(e=>{problem=e;showError(e)})
+ }
+ const background=()=>{if(document.hidden)flush()}
+ function cleanup(){
+   clearTimeout(timer)
+   document.removeEventListener('visibilitychange',background)
+   window.removeEventListener('pagehide',flush)
+ }
+ if(training){
+   document.addEventListener('visibilitychange',background)
+   window.addEventListener('pagehide',flush)
+ }
  const run=async fn=>{
    if(busy)return
    busy=true
+   clearTimeout(timer)
+   form.inert=true
    try{
      await chain
      const follow=await fn()
+     cleanup()
      dialog.close()
      await act('refresh','')
      if(typeof follow==='function')await follow()
-   }catch(e){showError(e)}finally{busy=false}
+   }catch(e){showError(e)}finally{busy=false;form.inert=false}
  }
  function save(data,reason=''){
    return persist(data,reason,current).then(next=>{current=next})
  }
  function put(item,reason=''){
-   let next={...current,[k]:id?current[k].flatMap(y=>y.id!==id?[y]:item?[item]:[]):[...current[k],item]}
+   let next={...current,[k]:id?(item?current[k].map(y=>y.id===id?item:y):current[k].filter(y=>y.id!==id)):[...current[k],item]}
    if(k==='weights'&&item&&!next.profile.initialWeight)next.profile={...next.profile,initialWeight:item.value}
    if(k==='waters'&&item)next.settings={...next.settings,quickWater:item.ml}
    if(['workouts','foods','waters'].includes(k))next=achievements(next,[item?.date,current[k].find(y=>y.id===id)?.date].filter(Boolean))
@@ -106,19 +127,25 @@ export function edit(k,x,d,l,u,persist,auth,act){
    return {...w,...total}
  }
  function autosave(){
-   if(!training||busy||!form.checkValidity())return
-   const item=workout(false)
-   chain=chain.then(()=>put(item)).then(()=>{problem=null}).catch(e=>{problem=e;showError(e)})
+   if(!training||busy)return
+   dirty=true
+   const boxes=form.querySelectorAll('[name=done]')
+   const checked=form.querySelectorAll('[name=done]:checked').length
+   form.querySelector('#percent').textContent=checked+' / '+boxes.length
+   form.querySelector('progress').value=boxes.length?100*checked/boxes.length:0
+   clearTimeout(timer)
+   timer=setTimeout(flush,100)
  }
+ form.oninput=training?autosave:null
  form.onchange=e=>{
    if(e.target.name==='library'&&e.target.value!==''){
      form.querySelector('#rows').insertAdjacentHTML('beforeend',exercise(l.catalog[+e.target.value]))
      e.target.value=''
    }
-   if(training)autosave()
  }
  function dismiss(){
    if(training&& !form.reportValidity())return
+   flush()
    run(()=>{if(problem)throw problem})
  }
  form.onclick=e=>{

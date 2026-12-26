@@ -107,13 +107,22 @@ export function ledger(d,today=day()){
  const sorted=xs=>[...xs].reverse().sort((a,b)=>b.date.localeCompare(a.date))
  const log=sorted(d.workouts),done=log.filter(w=>w.completed)
  const days=new Set(done.map(w=>w.date))
+ const dates=new Map()
+ for(const key of ['workouts','records','tournaments','weights','foods','waters']){
+   for(const x of (key==='workouts'?log:d[key])){
+     let record=dates.get(x.date)
+     if(!record){record={};dates.set(x.date,record)}
+     ;(record[key]??=[]).push(x)
+   }
+ }
  let streak=0
  const first=done.at(-1)?.date
- if(first)for(let date=today,steps=0;date>=first&&steps<3660;date=shift(date,-1),steps++){
+ if(!d.programs.length)streak=[...days].filter(s=>s<=today).length
+ else if(first)for(let date=today,steps=0;date>=first&&steps<3660;date=shift(date,-1),steps++){
    if(days.has(date))streak++
    else if(date!==today&&d.programs.some(p=>scheduled(p,date)))break
    if(streak===days.size||date==='0001-01-01')break
  }
- return {log,done,days,streak,active:log.filter(w=>!w.completed),catalog:catalog(d),
+ return {log,done,days,dates,streak,active:log.filter(w=>!w.completed),catalog:catalog(d),
    weights:sorted(d.weights),tournaments:sorted(d.tournaments),records:sorted(d.records)}
 }

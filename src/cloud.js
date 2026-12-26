@@ -86,6 +86,17 @@ export async function password(id,value){
 }
 export async function exchange(state,id,token){
  const rpc=(name,data)=>request('/rest/v1/rpc/'+name,token,'POST',{p_owner:id,...data})
+ // The server compares both revisions atomically. Only pull on conflict or refresh.
+ if(state.dirty){
+   const {rev,pr}=state
+   try{
+     const {name,avatar,...profile}=state.data.profile
+     const saved=await rpc('save_workout',{p_revision:rev,p_profile_revision:pr,
+       p_payload:{...state.data,profile},p_name:name.trim()||'Atlant',p_avatar:avatar||''})
+     check(saved?.revision>rev&&saved.profile_revision>=pr,'Обновите данные')
+     return {next:{...state,rev:saved.revision,pr:saved.profile_revision,dirty:false}}
+   }catch(e){if(e.status!==409)throw e}
+ }
  const remote=await rpc('load_workout',{})
  check(Number.isSafeInteger(remote?.revision)&&Number.isSafeInteger(remote.profile_revision),'Проверьте аккаунт')
  const rev=remote.revision,pr=remote.profile_revision
@@ -96,10 +107,6 @@ export async function exchange(state,id,token){
    const next={rev,pr,data,dirty:false}
    return state.dirty?{conflict:true,remote:next}:{next}
  }
- if(!state.dirty)return {}
- const {name,avatar,...profile}=state.data.profile
- const saved=await rpc('save_workout',{p_revision:rev,p_profile_revision:pr,
-   p_payload:{...state.data,profile},p_name:name.trim()||'Atlant',p_avatar:avatar||''})
- check(saved?.revision>rev&&saved.profile_revision>=pr,'Обновите данные')
- return {next:{...state,rev:saved.revision,pr:saved.profile_revision,dirty:false}}
+ check(!state.dirty,'Повторите синхронизацию')
+ return {}
 }

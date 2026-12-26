@@ -31,6 +31,7 @@ function index(){
  prepared.clear();d=state.data;l=ledger(d)
 }
 function render(){
+ if(deferredIndex){index();deferredIndex=false}
  document.documentElement.classList.toggle('lite',u.lite)
  if(lastDay!==day()){
    if(lastDay)index()
@@ -77,7 +78,11 @@ function save(data,reason='',base=d){
    check(base===d,'Данные обновились. Откройте форму заново')
    const next=validate(data)
    state=await commit(id,state,{...state,data:next,dirty:!!session},reason)
-   index();status(session?'Ожидает отправки':'На устройстве')
+   if(dialog.open&&dialog.querySelector('#percent')){
+     d=state.data
+     deferredIndex=true
+   }else index()
+   status(session?'Ожидает отправки':'На устройстве')
    if(dialog.open)redraw=true
    else render()
    if(!dialog.open||!dialog.querySelector('#percent'))toast('Сохранено на устройстве')
@@ -85,7 +90,7 @@ function save(data,reason='',base=d){
    return d
  })
 }
-let redraw=false,syncTimer
+let redraw=false,syncTimer,deferredIndex=false
 function queueSync(){
  clearTimeout(syncTimer)
  if(session)syncTimer=setTimeout(()=>sync(),450)

@@ -51,8 +51,8 @@ function home(d,l){
  const action=active?'workouts':next?'start':w?'workouts':d.programs.length?'tab':'programs'
  const name=active?.name||next?.name||w?.name||(d.programs.length?'Свободный день':'Первая программа')
  const label=active?'Продолжить':next?'Начать тренировку':w?'Итоги тренировки':d.programs.length?'К программам':'Создать программу'
- const count=l.done.filter(x=>x.date>=week(date)&&x.date<=date).length
- const percent=active?tally(active).percent:next?0:w?tally(w).percent:Math.round(100*new Set(l.done.filter(x=>x.date>=week(date)&&x.date<=date).map(x=>x.date)).size/7)
+ const start=week(date),recent=l.done.filter(x=>x.date>=start&&x.date<=date),count=recent.length
+ const percent=active?tally(active).percent:next?0:w?tally(w).percent:Math.round(100*new Set(recent.map(x=>x.date)).size/7)
  const ring='<div class="meter"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44"/><circle cx="50" cy="50" r="44" pathLength="100" stroke-dasharray="'+percent+' 100"/></svg><b>'+(active||(!next&&w)?percent+'%':next?next.exercises.length+' упр.':count+' тр.')+'</b></div>'
  const hero=btn(action,'<div class="heroInfo"><div class="eyebrow">'+(active?'Идёт тренировка':next?'Сегодня по плану':w?'Сегодня выполнено':'Тренировки за неделю')+'</div><strong>'+esc(name)+'</strong><span>'+label+' '+glyph('›')+'</span></div>'+ring,active?.id||next?.id||w?.id|| (action==='tab'?1:''),'glass hero')
  return hero+weekStrip(l,date)+(plans.length>(active?0:1)?panel('Ещё сегодня',plans.slice(active?0:1).map(plan).join('')):'')+
@@ -90,16 +90,16 @@ const entry=(k,x)=> {
 function calendar(d,l,u){
  const m=u.date.slice(0,7),first=m+'-01',offset=weekday(first),len=new Date(+m.slice(0,4),+m.slice(5),0).getDate()
  const keys=['records','tournaments','weights','foods','waters']
- const logged=new Set([...d.workouts,...keys.flatMap(k=>d[k])].map(x=>x.date))
+ const logged=l.dates,selected=logged.get(u.date)||{},workouts=selected.workouts||[]
  let grid=weekdays.map(t=>'<small>'+t+'</small>').join('')+'<i></i>'.repeat(offset)
  for(let i=1;i<=len;i++){
    const date=m+'-'+String(i).padStart(2,'0')
    const cls=[u.date===date?'picked':'',day()===date?'current':'',l.days.has(date)?'done':logged.has(date)?'logged':d.programs.some(p=>scheduled(p,date))?'planned':''].join(' ')
    grid+=btn('pick',i+'<i></i>',date,cls)
  }
- const onDate=x=>x.date===u.date
- const plans=d.programs.filter(p=>scheduled(p,u.date)&&!d.workouts.some(x=>onDate(x)&&x.programId===p.id))
- const items=plans.map(plan).join('')+l.log.filter(onDate).map(workout).join('')+keys.map(k=>d[k].filter(onDate).map(x=>entry(k,x)).join('')).join('')
+ 
+ const plans=d.programs.filter(p=>scheduled(p,u.date)&&!workouts.some(x=>x.programId===p.id))
+ const items=plans.map(plan).join('')+workouts.map(workout).join('')+keys.map(k=>(selected[k]||[]).map(x=>entry(k,x)).join('')).join('')
  return pane('<div class="period">'+btn('prev','‹','','round')+btn('now',label(m),'','month')+btn('next','›','','round')+'</div><div class="cal">'+grid+'</div><small class="legend">● Тренировка　○ План　· Запись</small>')+
  panel(fmt(u.date),items||empty('Нет записей'),add('quick'))+btn('now','Сегодня','','soft wide')
 }
@@ -135,7 +135,7 @@ function detail(d,l,u){
  const top=title(names[k],btn('section','К профилю','','link'))
  if(k==='stats')return top+analytics(d,l,u)
  const xs=k==='history'?l.log:k==='awards'?d.completedGoals:l[k]||d[k]
- const items=[...xs].sort((a,b)=>b.date.localeCompare(a.date))
+ const items=k==='history'||l[k]?xs:[...xs].sort((a,b)=>b.date.localeCompare(a.date))
  const medals=k==='tournaments'?group(['Золото','Серебро','Бронза'].map((t,i)=>tag(t,xs.filter(x=>+x.place===i+1).length,'section',k)).join('')):''
  return top+medals+(k in d?btn(k,'Добавить','','soft wide'):'')+pane(items.slice(0,u.limit).map(x=>{
    if(k==='history')return workout(x)
