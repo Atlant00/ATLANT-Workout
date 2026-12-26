@@ -34,7 +34,7 @@ export function edit(k,x,d,l,u,persist,auth,act){
  const name=field('name','Название',x.name,'required maxlength=100')
  const muscle=field('muscle','Группа мышц',x.muscle,'maxlength=100')
  const program=k==='programs'||k==='start',training=k==='workouts',login=['login','signup','reset','password'].includes(k)
- const simple=!program&&!training&&!['quick','exercises','waters'].includes(k)
+ const simple=!program&&!training&&!['quick','exercises','waters','weights'].includes(k)
  let h='',submit='Сохранить'
  if(k==='quick'){
    const choices=[['programs','Программа'],['exercises','Упражнение'],['records','Рекорд'],['tournaments','Турнир'],['weights','Вес'],['foods','Питание'],['waters','Вода']]
@@ -64,7 +64,7 @@ export function edit(k,x,d,l,u,persist,auth,act){
  const del=id&&k!=='start'?btn('delete','Удалить'):''
  const error='<p role="alert"></p>'
  const actions='<div class="actions">'+del+(k==='quick'?'':'<button class="primary">'+submit+'</button>')+'</div>'
- dialog.className='editor'+(simple?'':' expanded')
+ dialog.className='editor'+(simple||k==='weights'||k==='waters'?'':' expanded')
  form.innerHTML='<header><h2 id="modalTitle">'+titles[k]+'</h2>'+btn('close','×','','round')+'</header><div class="body">'+h+(simple?'':error)+'</div>'+(simple?error:'')+actions
  const body=form.querySelector('.body')
  let busy=false,chain=Promise.resolve(),current=d,problem=null
