@@ -126,15 +126,25 @@ try{
          (await backup(key,'undo')).data.records.length===1&&intact.state.records.length===1
      })
      assert.ok(migration)
-     const ms=await page.evaluate(()=>{
-       const samples=[]
+     const ms=await page.evaluate(async()=>{
+       const js=[],layout=[]
+       const tabs=[...document.querySelectorAll('nav button')]
+       document.body.getBoundingClientRect()
        for(let i=0;i<120;i++){
-         const b=document.querySelectorAll('nav button')[i%4],t=performance.now()
-         b.click();samples.push(performance.now()-t)
+         await new Promise(resolve=>requestAnimationFrame(resolve))
+         const b=tabs[(i+1)%tabs.length],t=performance.now()
+         b.click()
+         js.push(performance.now()-t)
+         document.body.getBoundingClientRect()
+         layout.push(performance.now()-t)
        }
-       return samples.sort((a,b)=>a-b)[113]
+       const stats=values=>{
+         const ordered=values.slice().sort((a,b)=>a-b)
+         return {p95:ordered[Math.ceil(.95*ordered.length)-1],max:ordered.at(-1),over10:values.filter(x=>x>10).length,n:values.length}
+       }
+       return {js:stats(js),throughLayout:stats(layout)}
      })
-     console.log(engine.name(),'Synthetic tab handler p95 ms',ms)
+     console.log('ATLANT_TIMING',engine.name(),JSON.stringify(ms))
      await page.waitForFunction(()=>!!navigator.serviceWorker.controller)
 
      down=true

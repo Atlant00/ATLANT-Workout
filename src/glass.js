@@ -167,6 +167,9 @@ export function liquidDock(nav,choose){
       if(e.type==='pointerup')choose(done.slot)
     }
   }
-  for(const name of ['pointerup','pointercancel','lostpointercapture'])nav.addEventListener(name,end)
+  // A press can end outside the dock before a drag has captured the pointer.
+  for(const name of ['pointerup','pointercancel'])window.addEventListener(name,end,true)
+  nav.addEventListener('lostpointercapture',end)
+  window.addEventListener('blur',()=>{if(drag)end({pointerId:drag.id,type:'pointercancel'})})
   nav.addEventListener('click',e=>{if(suppress&&e.detail){e.preventDefault();e.stopPropagation();suppress=false}},true)
 }

@@ -34,7 +34,7 @@ function render(){
  if(deferredIndex){index();deferredIndex=false}
  document.documentElement.classList.toggle('lite',u.lite)
  if(lastDay!==day()){
-   if(lastDay)index()
+   if(lastDay){if(u.date===lastDay)u.date=day();index()}
    lastDay=day()
    $('#date').textContent=dateFormat.format(new Date()).replace(/[а-яё]+/giu,w=>w[0].toUpperCase()+w.slice(1))
  }
@@ -138,7 +138,7 @@ async function sync(manual=false){
      }
      conflict=false
      status(state.dirty?'Ожидает отправки':'Синхронизировано · v'+state.rev)
-     if(!dialog.open)render()
+     if(!dialog.open&&(result.next||result.conflict||u.tab===3))render()
    })
    if(manual)toast(u.status)
    if(!u.number||manual){

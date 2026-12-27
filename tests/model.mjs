@@ -14,6 +14,11 @@ assert(!p.exercises[0].setsData)
 d.workouts.push({...w,completed:true})
 assert.equal(ledger(validate(d),'2026-12-29').streak,1)
 assert.equal(ledger(d,'2026-12-31').streak,0)
+const schedule=ledger(d).schedule
+for(const s of ['2026-12-21','2026-12-28','2026-12-30','2027-01-04']){
+ assert.equal(schedule.has(s),scheduled(p,s))
+ assert.deepEqual(schedule.plans(s),scheduled(p,s)?[p]:[])
+}
 assert.equal(achievements(d,[p.start]).completedGoals.length,1)
 assert.throws(()=>validate({workouts:[{date:'2026-02-30',exercises:[]}]}))
 assert.throws(()=>validate({programs:[{days:[],exercises:[{name:'X',sets:1e9}]}]}))

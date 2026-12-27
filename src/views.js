@@ -1,4 +1,4 @@
-import {day,dateOf,shift,weekday,week,weekdays,summary,scheduled,tally,photo} from './model.js'
+import {day,dateOf,shift,weekday,week,weekdays,summary,tally,photo} from './model.js'
 const paths=["M3 10Q3 9 4 8L10 3Q12 1.5 14 3L20 8Q21 9 21 10V19Q21 21 19 21H15V15Q15 14 14 14H10Q9 14 9 15V21H5Q3 21 3 19Z","M3 7H21L17 3M21 17H3L7 21","M6 4.5H18Q22 4.5 22 8.5V15.5Q22 19.5 18 19.5H6Q2 19.5 2 15.5V8.5Q2 4.5 6 4.5ZM2 10H22M6 15H10","M3 19V13a2 2 0 0 1 4 0v6a2 2 0 0 1-4 0ZM10 19V5a2 2 0 0 1 4 0v14a2 2 0 0 1-4 0ZM17 19V9a2 2 0 0 1 4 0v10a2 2 0 0 1-4 0Z"];
 
 paths.push('M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M4 21a8 7 0 0 1 16 0','M4 12h16M12 4v16')
@@ -44,8 +44,10 @@ function weekStrip(l,date){
  }).join('')+'</div>'
 }
 function home(d,l){
- const date=day(),s=summary(d,date),active=l.active[0],today=l.done.filter(w=>w.date===date)
- const plans=d.programs.filter(p=>scheduled(p,date)&&!today.some(w=>w.programId===p.id))
+ const date=day(),entries=l.dates.get(date)||{},s=summary(d,date,entries),active=l.active[0]
+ const sessions=entries.workouts||[],today=sessions.filter(w=>w.completed)
+ const started=new Set(sessions.map(w=>w.programId))
+ const plans=l.schedule.plans(date).filter(p=>!started.has(p.id))
  const next=plans[0],up=l.tournaments.filter(t=>t.date>=date).at(-1)
  const w=active||today[0]
  const action=active?'workouts':next?'start':w?'workouts':d.programs.length?'tab':'programs'
@@ -65,9 +67,14 @@ function home(d,l){
 }
 export function listing(d,l,u){
  const q=u.query.trim().toLowerCase()
- const items=(u.mode?l.catalog:d.programs).filter(x=>[x.name,x.muscle].join(' ').toLowerCase().includes(q))
- const list=items.slice(0,u.limit).map(x=>{
-   if(u.mode)return row(x.id?'exercises':'copyExercise',x.id||l.catalog.indexOf(x),esc(x.name),num(x.sets||1)+' × '+(num(x.reps)||'—'),esc(x.muscle||'Упражнение'),kg(x.weight))
+ const source=u.mode?l.catalog:d.programs,items=[]
+ for(let i=0;i<source.length&&items.length<=u.limit;i++){
+   const x=source[i]
+   if(!q||[x.name,x.muscle].join(' ').toLowerCase().includes(q))items.push(i)
+ }
+ const list=items.slice(0,u.limit).map(i=>{
+   const x=source[i]
+   if(u.mode)return row(x.id?'exercises':'copyExercise',x.id||i,esc(x.name),num(x.sets||1)+' × '+(num(x.reps)||'—'),esc(x.muscle||'Упражнение'),kg(x.weight))
    const days=x.days.map(i=>weekdays[i]).join(' · ')
    return '<div class="program">'+row('programs',x.id,esc(x.name),'Изменить',(x.muscle?esc(x.muscle)+' · ':'')+x.exercises.length+' упр.')+'<div class="inline"><small>'+(days||'Без расписания')+(x.repeat===false?' · разово':'')+'</small>'+btn('start','Начать',x.id)+'</div></div>'
  }).join('')
@@ -90,15 +97,16 @@ const entry=(k,x)=> {
 function calendar(d,l,u){
  const m=u.date.slice(0,7),first=m+'-01',offset=weekday(first),len=new Date(+m.slice(0,4),+m.slice(5),0).getDate()
  const keys=['records','tournaments','weights','foods','waters']
- const logged=l.dates,selected=logged.get(u.date)||{},workouts=selected.workouts||[]
+ const today=day(),logged=l.dates,selected=logged.get(u.date)||{},workouts=selected.workouts||[]
  let grid=weekdays.map(t=>'<small>'+t+'</small>').join('')+'<i></i>'.repeat(offset)
  for(let i=1;i<=len;i++){
    const date=m+'-'+String(i).padStart(2,'0')
-   const cls=[u.date===date?'picked':'',day()===date?'current':'',l.days.has(date)?'done':logged.has(date)?'logged':d.programs.some(p=>scheduled(p,date))?'planned':''].join(' ')
+   const cls=[u.date===date?'picked':'',today===date?'current':'',l.days.has(date)?'done':logged.has(date)?'logged':l.schedule.has(date)?'planned':''].join(' ')
    grid+=btn('pick',i+'<i></i>',date,cls)
  }
  
- const plans=d.programs.filter(p=>scheduled(p,u.date)&&!workouts.some(x=>x.programId===p.id))
+ const started=new Set(workouts.map(x=>x.programId))
+ const plans=l.schedule.plans(u.date).filter(p=>!started.has(p.id))
  const items=plans.map(plan).join('')+workouts.map(workout).join('')+keys.map(k=>(selected[k]||[]).map(x=>entry(k,x)).join('')).join('')
  return pane('<div class="period">'+btn('prev','‹','','round')+btn('now',label(m),'','month')+btn('next','›','','round')+'</div><div class="cal">'+grid+'</div><small class="legend">● Тренировка　○ План　· Запись</small>')+
  panel(fmt(u.date),items||empty('Нет записей'),add('quick'))+btn('now','Сегодня','','soft wide')

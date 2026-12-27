@@ -1,4 +1,4 @@
-const prefix='workout-2:'+self.registration.scope+':',version=prefix+'1.0.1-1'
+const prefix='workout-2:'+self.registration.scope+':',version=prefix+'1.0.1-2'
 const paths=['./','index.html','atlas.webp','manifest.webmanifest','atlant-streak.js','assets/veil.svg',
  ...['tokens','app','glass','workout','editor'].map(x=>'styles/'+x+'.css'),
  ...['app','cloud','forms','glass','model','store','views'].map(x=>'src/'+x+'.js')]

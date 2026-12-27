@@ -111,7 +111,10 @@ export function edit(k,x,d,l,u,persist,auth,act){
    let next={...current,[k]:id?(item?current[k].map(y=>y.id===id?item:y):current[k].filter(y=>y.id!==id)):[...current[k],item]}
    if(k==='weights'&&item&&!next.profile.initialWeight)next.profile={...next.profile,initialWeight:item.value}
    if(k==='waters'&&item)next.settings={...next.settings,quickWater:item.ml}
-   if(['workouts','foods','waters'].includes(k))next=achievements(next,[item?.date,current[k].find(y=>y.id===id)?.date].filter(Boolean))
+   // Unfinished sets cannot affect daily achievements.
+   if(k==='foods'||k==='waters'||k==='workouts'&&(item?.completed||x.completed)){
+     next=achievements(next,[item?.date,current[k].find(y=>y.id===id)?.date].filter(Boolean))
+   }
    return save(next,reason)
  }
  function workout(finish){
@@ -126,15 +129,16 @@ export function edit(k,x,d,l,u,persist,auth,act){
    if(finish&&!x.completed){w.completed=true;w.completedAt=new Date().toISOString()}
    return {...w,...total}
  }
- function autosave(){
+ function autosave(event){
    if(!training||busy)return
    dirty=true
+   clearTimeout(timer)
+   timer=setTimeout(flush,100)
+   if(event&&event.target.name!=='done')return
    const boxes=form.querySelectorAll('[name=done]')
    const checked=form.querySelectorAll('[name=done]:checked').length
    form.querySelector('#percent').textContent=checked+' / '+boxes.length
    form.querySelector('progress').value=boxes.length?100*checked/boxes.length:0
-   clearTimeout(timer)
-   timer=setTimeout(flush,100)
  }
  form.oninput=training?autosave:null
  form.onchange=e=>{
@@ -181,7 +185,7 @@ export function edit(k,x,d,l,u,persist,auth,act){
        const avatar=v.remove?'':v.avatar?.size?await picture(v.avatar):d.profile.avatar
        return save({...d,profile:{...d.profile,name:v.name,initialWeight:v.initialWeight,avatar}})
      }
-     if(k==='goals')return save({...d,goals:{...d.goals,...v},settings:{...d.settings,goalsConfigured:true}})
+     if(k==='goals')return save(achievements({...d,goals:{...d.goals,...v},settings:{...d.settings,goalsConfigured:true}},[day()]))
      if(program){
        const exercises=[...form.querySelectorAll('.exercise')].map(el=>({name:val(el,'exname').trim(),sets:numeric(el,'sets'),weight:numeric(el,'weight'),reps:numeric(el,'reps')}))
        check(exercises.length&&exercises.every(y=>y.name),'Добавьте упражнение с названием')

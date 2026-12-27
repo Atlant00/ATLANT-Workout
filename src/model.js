@@ -11,6 +11,21 @@ export const weekday=s=>(dateOf(s).getDay()+6)%7
 export const week=s=>shift(s,-weekday(s))
 export const scheduled=(p,s)=>p.days.includes(weekday(s))&&
  (!p.start||s>=p.start)&&(p.repeat!==false||!!p.start&&s<shift(week(p.start),7))
+
+// Compute one-off end dates once per program, including on long streaks.
+function scheduleIndex(programs){
+ const slots=weekdays.map(()=>[])
+ for(const p of programs){
+   const until=p.repeat===false?(p.start?shift(week(p.start),7):null):''
+   if(until===null)continue
+   for(const i of new Set(p.days))slots[i].push({p,until})
+ }
+ const eligible=(entry,date)=>(!entry.p.start||entry.p.start<=date)&&(!entry.until||date<entry.until)
+ return {
+   has:date=>slots[weekday(date)].some(x=>eligible(x,date)),
+   plans:date=>slots[weekday(date)].filter(x=>eligible(x,date)).map(x=>x.p)
+ }
+}
 export const photo=s=>typeof s==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/.test(s)
 export function check(value,msg='Неверный формат данных Workout'){
  if(!value)throw Error(msg)
@@ -85,8 +100,8 @@ export function catalog(d){
  }
  return [...map.values()]
 }
-export function summary(d,date){
- const rows=k=>d[k].filter(x=>x.date===date)
+export function summary(d,date,entries){
+ const rows=k=>entries?(entries[k]||[]):d[k].filter(x=>x.date===date)
  const food=rows('foods'),result={}
  for(const k of ['protein','fat','carbs','kcal'])result[k]=food.reduce((n,x)=>n+(+x[k]||0),0)
  result.water=rows('waters').reduce((n,x)=>n+(+x.ml||0),0)
@@ -105,7 +120,7 @@ export function achievements(d,dates){
 }
 export function ledger(d,today=day()){
  const sorted=xs=>[...xs].reverse().sort((a,b)=>b.date.localeCompare(a.date))
- const log=sorted(d.workouts),done=log.filter(w=>w.completed)
+ const log=sorted(d.workouts),done=log.filter(w=>w.completed),schedule=scheduleIndex(d.programs)
  const days=new Set(done.map(w=>w.date))
  const dates=new Map()
  for(const key of ['workouts','records','tournaments','weights','foods','waters']){
@@ -120,9 +135,9 @@ export function ledger(d,today=day()){
  if(!d.programs.length)streak=[...days].filter(s=>s<=today).length
  else if(first)for(let date=today,steps=0;date>=first&&steps<3660;date=shift(date,-1),steps++){
    if(days.has(date))streak++
-   else if(date!==today&&d.programs.some(p=>scheduled(p,date)))break
+   else if(date!==today&&schedule.has(date))break
    if(streak===days.size||date==='0001-01-01')break
  }
- return {log,done,days,dates,streak,active:log.filter(w=>!w.completed),catalog:catalog(d),
+ return {log,done,days,dates,schedule,streak,active:log.filter(w=>!w.completed),catalog:catalog(d),
    weights:sorted(d.weights),tournaments:sorted(d.tournaments),records:sorted(d.records)}
 }
