@@ -27,6 +27,10 @@ try{
  assert.equal(pushed.next.rev,3)
  assert(!pushed.next.dirty)
  remote.profile_revision=4
+ const retry=await call({...next,dirty:true})
+ assert.equal(retry.next.dirty,false)
+ assert.equal(retry.next.pr,4)
+ remote.display_name='Changed on another device'
  const conflict=await call({...next,dirty:true})
  assert(conflict.conflict)
  assert.equal(writes,1)
