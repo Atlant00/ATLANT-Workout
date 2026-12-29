@@ -226,6 +226,9 @@ $('#upload').onchange=async e=>{
  }catch(e){toast('Импорт отменён · '+e.message)}
 }
 window.addEventListener('storage',e=>{if(e.key==='sb-oxincivuxcponxqissca-auth-token'&&(cloud.current()?.user.id||'guest')!==id)location.reload()})
+window.addEventListener('storage',e=>{
+ if(session?.linked&&(e.key===null||e.key==='atlant-id-auth-v2')&&cloud.current()?.user.id!==id)location.reload()
+})
 window.addEventListener('online',()=>sync())
 async function boot(){
  try{if(await cloud.receive())return}catch(e){toast(e.message)}
